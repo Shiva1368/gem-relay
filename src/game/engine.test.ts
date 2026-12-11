@@ -133,6 +133,15 @@ for (let i = 0; i < 20; i++) {
 }
 check('createBoard invariant over 20 boards', true);
 
+// 8b. Generated boards must have a valid move that avoids frozen cells.
+const frozen = new Set(['1,1', '1,3', '2,2', '3,3', '4,4', '5,5']);
+let frozenSafe = true;
+for (let i = 0; i < 50; i++) {
+  const b = createBoard(new Set(), frozen);
+  if (!hasValidMove(b, frozen)) { frozenSafe = false; break; }
+}
+check('createBoard respects frozen cells when finding opening moves', frozenSafe);
+
 // 9. Shuffle always yields a playable board
 const shuffled = shuffleBoard(createBoard());
 check('shuffle yields playable board', findMatches(shuffled).length === 0 && hasValidMove(shuffled));
