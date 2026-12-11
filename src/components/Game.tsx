@@ -118,7 +118,7 @@ export default function Game() {
           <BoardView board={game.board} iceCells={game.iceCells} blockerCells={game.blockerCells} selected={game.selected} poppingIds={game.poppingIds} landingIds={game.landingIds} swapping={game.swapping} invalidShake={game.invalidShake} floats={game.floats} sparks={game.sparks} hint={game.hint} disabled={runOver} onCellTap={game.tapCell}/>
         </div>
         <p className="text-center text-[11px] text-zinc-600">Swap adjacent gems · Complete the mission · Chain cascades</p>
-        {runOver && <GameOver key={`${selectedLevel}-${game.phase}-${game.score}`} phase={game.phase} score={game.score} movesLeft={game.movesLeft} bestCombo={game.bestCombo} targetScore={level.targetScore} objective={goalSummary(level)} level={selectedLevel} earnedStars={starsForRun(game.score, level.targetScore, game.movesLeft, level.moves)} onPlayAgain={game.restart} onNextLevel={selectedLevel<10 && game.phase==='won' ? () => {setSelectedLevel(selectedLevel+1);setScreen('map');} : undefined} onBackToMap={() => setScreen('map')}/>}
+        {runOver && <GameOver key={`${selectedLevel}-${game.phase}-${game.score}`} phase={game.phase} score={game.score} movesLeft={game.movesLeft} bestCombo={game.bestCombo} objective={goalSummary(level)} level={selectedLevel} earnedStars={starsForRun(game.score, level.targetScore, game.movesLeft, level.moves)} onPlayAgain={game.restart} onNextLevel={selectedLevel<10 && game.phase==='won' ? () => {setSelectedLevel(selectedLevel+1);setScreen('map');} : undefined} onBackToMap={() => setScreen('map')}/>}
       </div>
     </div>
   );
