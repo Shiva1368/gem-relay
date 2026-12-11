@@ -1,0 +1,19 @@
+{
+  "name": "Gem Relay — Magical Match 3",
+  "short_name": "Gem Relay",
+  "description": "A magical match-3 adventure across ten enchanted realms.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#100d2b",
+  "theme_color": "#17113c",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
