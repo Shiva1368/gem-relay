@@ -16,7 +16,9 @@ const ICE_LAYOUT: Pos[] = [
   {row:1,col:1},{row:1,col:3},{row:1,col:5},{row:2,col:2},{row:2,col:4},{row:3,col:0},{row:3,col:3},{row:3,col:6},
   {row:4,col:1},{row:4,col:4},{row:5,col:2},{row:5,col:5},{row:0,col:2},{row:0,col:4},{row:6,col:2},{row:6,col:4},
 ];
-function makeIceSet(count: number): Set<string> { return new Set(ICE_LAYOUT.slice(0, count).map(({row,col}) => `${row},${col}`)); }
+function makeIceSet(count: number, blockers: ReadonlySet<string> = new Set()): Set<string> {
+  return new Set(ICE_LAYOUT.filter(({ row, col }) => !blockers.has(`${row},${col}`)).slice(0, count).map(({ row, col }) => `${row},${col}`));
+ }
 let floatId = 1;
 let sparkId = 1;
 const SWAP_MS = 180, POP_MS = 280, FALL_MS = 340;
@@ -32,7 +34,7 @@ export function useGemGame(levelConfig: { targetScore: number; moves: number; go
   const [collected, setCollected] = useState(0);
   const [iceCleared, setIceCleared] = useState(0);
   const [specialCleared, setSpecialCleared] = useState(0);
-  const [iceCells, setIceCells] = useState<Set<string>>(() => makeIceSet(levelConfig.goal?.ice ?? 0));
+  const [iceCells, setIceCells] = useState<Set<string>>(() => makeIceSet(levelConfig.goal?.ice ?? 0, blockerCells));
   const [selected, setSelected] = useState<Pos | null>(null);
   const [invalidShake, setInvalidShake] = useState(0);
   const [floats, setFloats] = useState<FloatText[]>([]);
@@ -168,7 +170,7 @@ export function useGemGame(levelConfig: { targetScore: number; moves: number; go
   const restart = useCallback(() => {
     busyRef.current = false;
     setBoard(createBoard(blockerCells)); setPhase('idle'); setScore(0); setMovesLeft(levelConfig.moves);
-    setBestCombo(0); setCollected(0); setIceCleared(0); setSpecialCleared(0); setIceCells(makeIceSet(levelConfig.goal?.ice ?? 0));
+    setBestCombo(0); setCollected(0); setIceCleared(0); setSpecialCleared(0); setIceCells(makeIceSet(levelConfig.goal?.ice ?? 0, blockerCells));
     setSelected(null); setFloats([]); setSparks([]); setPoppingIds(new Set()); setLandingIds(new Set()); setSwapping(null); setHint(null);
     bumpActivity();
   }, [bumpActivity, levelConfig.moves, levelConfig.goal, blockerCells]);
