@@ -11,7 +11,9 @@ Portfolio project for a Junior Game Developer application at Good Job Games.
 - Scoring: 50 points per gem, bonus for 4+ runs, and a rising cascade multiplier (×1.5, ×2, ×2.5, …)
 - **10-level campaign** with a world map, progressively increasing score targets, and tighter move budgets
 - Campaign unlocks, best star ratings (1–3), and progress are saved locally in the browser
-- Each level has its own objective score and move limit; the result screen offers replay, map navigation, and next-level progression
+- Ten handcrafted mission profiles: score attacks, colour collection, ice-seal clearing, cascade challenges, and multi-objective finales
+- Mission HUD tracks each objective independently; ice seals sit on board cells and break when matched
+- The result screen offers replay, map navigation, stars, and next-level progression
 - The first level starts with **25 moves** and a **1,200-point** target
 - Invalid swaps shake and snap back without costing a move
 - Board auto-shuffles if no valid moves remain, and a hint pulses after 5 seconds idle
