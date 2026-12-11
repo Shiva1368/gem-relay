@@ -2,11 +2,11 @@ import { BOARD_SIZE, type Board, type Pos } from '@/game/engine';
 import Gem from '@/components/Gem';
 import type { FloatText, HintPair, Spark } from '@/hooks/useGemGame';
 interface BoardViewProps {
-  board: Board; iceCells: Set<string>; selected: Pos | null; poppingIds: Set<number>; landingIds: Set<number>;
+  board: Board; iceCells: Set<string>; blockerCells: Set<string>; selected: Pos | null; poppingIds: Set<number>; landingIds: Set<number>;
   swapping: { a: Pos; b: Pos } | null; invalidShake: number; floats: FloatText[]; sparks: Spark[];
   hint: HintPair | null; disabled: boolean; onCellTap: (row: number, col: number) => void;
 }
-export default function BoardView({ board, iceCells, selected, poppingIds, landingIds, swapping, invalidShake, floats, sparks, hint, disabled, onCellTap }: BoardViewProps) {
+export default function BoardView({ board, iceCells, blockerCells, selected, poppingIds, landingIds, swapping, invalidShake, floats, sparks, hint, disabled, onCellTap }: BoardViewProps) {
   const swapFrom = swapping?.a ?? null, swapTo = swapping?.b ?? null;
   const swapOffsetFor = (row: number, col: number): string | null => {
     if (!swapFrom || !swapTo) return null;
@@ -22,9 +22,10 @@ export default function BoardView({ board, iceCells, selected, poppingIds, landi
         {board.map((row, r) => row.map((cell, c) => {
           const key = `${r},${c}`, isSelected = !!selected && selected.row === r && selected.col === c;
           const isHint = hintCells.has(key), popping = !!cell && poppingIds.has(cell.id), landing = !!cell && landingIds.has(cell.id);
-          const offset = swapOffsetFor(r, c), icy = iceCells.has(key);
+          const offset = swapOffsetFor(r, c), icy = iceCells.has(key), blocked = blockerCells.has(key);
           return (
-            <button key={`${r}-${c}`} type="button" aria-label={`gem row ${r + 1} column ${c + 1}${icy ? ', ice seal' : ''}`} disabled={disabled} onClick={() => onCellTap(r, c)} className={`relative aspect-square overflow-hidden rounded-[21%] border outline-none transition-all duration-200 focus-visible:ring-2 focus-visible:ring-amber-200/80 ${icy ? 'border-cyan-100/80 bg-cyan-200/20 shadow-[inset_0_0_15px_rgba(125,211,252,.35)]' : 'border-white/[0.07] bg-gradient-to-br from-white/[0.09] to-white/[0.015] hover:border-white/20'}`}>
+            <button key={`${r}-${c}`} type="button" aria-label={`gem row ${r + 1} column ${c + 1}${icy ? ', ice seal' : ''}`} disabled={disabled || blocked} onClick={() => onCellTap(r, c)} aria-label={blocked ? `stone obstacle row ${r + 1} column ${c + 1}` : undefined} className={`relative aspect-square overflow-hidden rounded-[21%] border outline-none transition-all duration-200 focus-visible:ring-2 focus-visible:ring-amber-200/80 ${blocked ? 'border-slate-400/40 bg-gradient-to-br from-slate-500/60 to-slate-900 shadow-[inset_0_2px_8px_rgba(255,255,255,.15)]' : icy ? 'border-cyan-100/80 bg-cyan-200/20 shadow-[inset_0_0_15px_rgba(125,211,252,.35)]' : 'border-white/[0.07] bg-gradient-to-br from-white/[0.09] to-white/[0.015] hover:border-white/20'}`}>
+              {blocked && <span className="pointer-events-none absolute inset-[13%] z-10 flex items-center justify-center rounded-[28%] border border-slate-300/30 bg-slate-400/15 text-base text-slate-200/80 shadow-inner">◆</span>}
               {cell && <div className="absolute inset-0 transition-transform duration-[180ms] ease-in-out" style={offset ? { transform: offset, zIndex: 10 } : undefined}><Gem type={cell.type} selected={isSelected} hint={isHint && !isSelected} popping={popping} landing={landing}/></div>}
               {icy && <span className="pointer-events-none absolute inset-0 z-20 rounded-[24%] border-2 border-cyan-100/45 bg-cyan-100/15"><span className="absolute right-[10%] top-[7%] text-[10px] drop-shadow sm:text-xs">❄</span></span>}
               {sparks.some((s) => s.row === r && s.col === c) && <span className="pointer-events-none absolute inset-0 z-30 rounded-[24%]" style={{boxShadow:'0 0 18px 8px rgba(255,255,255,.7)',animation:'gem-pop 260ms ease-in forwards'}}/>}
