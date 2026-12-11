@@ -47,7 +47,7 @@ export function areAdjacent(a: Pos, b: Pos): boolean {
 /**
  * Create a board with no pre-existing matches and at least one valid move.
  */
-export function createBoard(blockers: ReadonlySet<string> = new Set()): Board {
+export function createBoard(blockers: ReadonlySet<string> = new Set(), locked: ReadonlySet<string> = blockers): Board {
   let board: Board;
   do {
     board = Array.from({ length: BOARD_SIZE }, () =>
@@ -72,7 +72,7 @@ export function createBoard(blockers: ReadonlySet<string> = new Set()): Board {
         changed = true;
       }
     }
-  } while (!hasValidMove(board));
+  } while (!hasValidMove(board, locked));
   return board;
 }
 
