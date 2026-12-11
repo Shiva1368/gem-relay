@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { applyGravity, createBoard, findAnyMove, findMatches, hasValidMove, pointsForStep, shuffleBoard, specialClearCells, swappedBoard, type Board, type Pos } from '@/game/engine';
 import type { CampaignGoal } from '@/game/campaign';
 export type Phase = 'idle' | 'won' | 'lost';
@@ -25,7 +25,7 @@ const SWAP_MS = 180, POP_MS = 280, FALL_MS = 340;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export function useGemGame(levelConfig: { targetScore: number; moves: number; goal?: CampaignGoal; obstacles?: number } = { targetScore: TARGET_SCORE, moves: MAX_MOVES }) {
-  const [blockerCells] = useState<Set<string>>(() => makeBlockerSet(levelConfig.obstacles ?? 0));
+  const blockerCells = useMemo(() => makeBlockerSet(levelConfig.obstacles ?? 0), [levelConfig.obstacles]);
   const [board, setBoard] = useState<Board>(() => createBoard(blockerCells));
   const [phase, setPhase] = useState<Phase>('idle');
   const [score, setScore] = useState(0);
@@ -47,6 +47,27 @@ export function useGemGame(levelConfig: { targetScore: number; moves: number; go
   const idleTimerRef = useRef<number | null>(null);
   const boardRef = useRef(board);
   boardRef.current = board;
+
+  // A campaign selection changes the ruleset, not just the labels.
+  useEffect(() => {
+    setBoard(createBoard(blockerCells));
+    setPhase('idle');
+    setScore(0);
+    setMovesLeft(levelConfig.moves);
+    setBestCombo(0);
+    setCollected(0);
+    setIceCleared(0);
+    setSpecialCleared(0);
+    setIceCells(makeIceSet(levelConfig.goal?.ice ?? 0, blockerCells));
+    setSelected(null);
+    setFloats([]);
+    setSparks([]);
+    setPoppingIds(new Set());
+    setLandingIds(new Set());
+    setSwapping(null);
+    setHint(null);
+    busyRef.current = false;
+  }, [blockerCells, levelConfig.moves, levelConfig.goal]);
 
   const clearIdleTimer = useCallback(() => {
     if (idleTimerRef.current !== null) { window.clearTimeout(idleTimerRef.current); idleTimerRef.current = null; }
