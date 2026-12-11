@@ -1,0 +1,144 @@
+import {
+  BOARD_SIZE,
+  createBoard,
+  findMatches,
+  swappedBoard,
+  applyGravity,
+  pointsForStep,
+  findAnyMove,
+  shuffleBoard,
+  hasValidMove,
+  type Board,
+  type GemType,
+} from './engine';
+
+function boardFrom(types: number[][]): Board {
+  return types.map((row, r) =>
+    row.map((t, c) => ({ id: r * BOARD_SIZE + c + 1, type: t as GemType }))
+  );
+}
+
+let failures = 0;
+function check(name: string, cond: boolean) {
+  if (!cond) {
+    failures++;
+    console.error(`FAIL: ${name}`);
+  } else {
+    console.log(`ok: ${name}`);
+  }
+}
+
+// 1. Horizontal match detection
+const hBoard = boardFrom([
+  [0, 0, 0, 1, 2, 3, 4],
+  [1, 2, 3, 4, 1, 2, 3],
+  [0, 1, 2, 3, 4, 0, 1],
+  [2, 3, 4, 0, 1, 2, 3],
+  [4, 0, 1, 2, 3, 4, 0],
+  [1, 2, 3, 4, 0, 1, 2],
+  [3, 4, 0, 1, 2, 3, 4],
+]);
+check('horizontal match found', findMatches(hBoard).length === 1);
+check('horizontal match length 3', findMatches(hBoard)[0].length === 3);
+
+// 2. Vertical match detection
+const vBoard = boardFrom([
+  [0, 1, 2, 3, 4, 0, 1],
+  [0, 2, 3, 4, 0, 1, 2],
+  [0, 3, 4, 0, 1, 2, 3],
+  [1, 4, 0, 1, 2, 3, 4],
+  [2, 0, 1, 2, 3, 4, 0],
+  [3, 1, 2, 3, 4, 0, 1],
+  [4, 2, 3, 4, 0, 1, 2],
+]);
+const vMatches = findMatches(vBoard);
+check('vertical match found', vMatches.length === 1 && vMatches[0].length === 3);
+
+// 3. Two-length runs do not match
+const shortBoard = boardFrom([
+  [0, 0, 1, 1, 2, 2, 3],
+  [1, 2, 3, 4, 0, 1, 2],
+  [2, 3, 4, 0, 1, 2, 3],
+  [3, 4, 0, 1, 2, 3, 4],
+  [4, 0, 1, 2, 3, 4, 0],
+  [0, 1, 2, 3, 4, 0, 1],
+  [1, 2, 3, 4, 0, 1, 2],
+]);
+check('no false positives on pairs', findMatches(shortBoard).length === 0);
+
+// 4. Swap producing a match: swapping (0,0)<->(0,1) puts type 2 above a vertical pair
+const swapBoard = boardFrom([
+  [0, 2, 1, 1, 2, 3, 4],
+  [2, 1, 2, 4, 1, 2, 3],
+  [2, 3, 4, 0, 1, 2, 3],
+  [3, 4, 0, 1, 2, 3, 4],
+  [4, 0, 1, 2, 3, 4, 0],
+  [0, 1, 2, 3, 4, 0, 1],
+  [1, 2, 3, 4, 0, 1, 2],
+]);
+check('no match before swap', findMatches(swapBoard).length === 0);
+const swapped = swappedBoard(swapBoard, { row: 0, col: 0 }, { row: 0, col: 1 });
+check('swappedBoard returns new board', swapped !== null);
+if (swapped) {
+  check('swap creates match', findMatches(swapped).length > 0);
+}
+
+// 5. Non-adjacent swap rejected
+check(
+  'non-adjacent swap rejected',
+  swappedBoard(swapBoard, { row: 0, col: 0 }, { row: 3, col: 3 }) === null
+);
+
+// 6. Gravity: gems fall to bottom, spawned fill top
+const gBoard = boardFrom([
+  [0, 1, 2, 3, 4, 0, 1],
+  [null as unknown as number, 2, 3, 4, 0, 1, 2],
+  [null as unknown as number, 3, 4, 0, 1, 2, 3],
+  [2, 4, 0, 1, 2, 3, 4],
+  [3, 0, 1, 2, 3, 4, 0],
+  [4, 1, 2, 3, 4, 0, 1],
+  [1, 2, 3, 4, 0, 1, 2],
+]);
+const gBoardClean: Board = gBoard.map((row) =>
+  row.map((cell) => (cell === null ? null : cell))
+);
+gBoardClean[1][0] = null;
+gBoardClean[2][0] = null;
+const gravity = applyGravity(gBoardClean);
+check('gravity: no holes left', gravity.board.every((row) => row.every((c) => c !== null)));
+check('gravity: two gems spawned in col 0', gravity.spawned.filter((s) => s.col === 0).length === 2);
+check(
+  'gravity: surviving gem keeps order (bottom gem stays id-mapped)',
+  gravity.board[6][0]!.id === gBoardClean[6][0]!.id &&
+    gravity.board[5][0]!.id === gBoardClean[5][0]!.id &&
+    gravity.board[4][0]!.id === gBoardClean[4][0]!.id &&
+    gravity.board[3][0]!.id === gBoardClean[3][0]!.id
+);
+check('gravity: drops recorded', gravity.drops.length === BOARD_SIZE * BOARD_SIZE - 2);
+
+// 7. Cascade scoring multiplies
+const threeGems = [{ cells: [{ row: 0, col: 0 }, { row: 0, col: 1 }, { row: 0, col: 2 }], length: 3 }];
+check('level 1 = 150', pointsForStep(threeGems, 1) === 150);
+check('level 2 = 225', pointsForStep(threeGems, 2) === 225);
+check('level 3 = 300', pointsForStep(threeGems, 3) === 300);
+
+// 8. Generated boards are match-free with valid moves
+for (let i = 0; i < 20; i++) {
+  const b = createBoard();
+  if (findMatches(b).length !== 0 || !hasValidMove(b)) {
+    check('createBoard invariant', false);
+    break;
+  }
+}
+check('createBoard invariant over 20 boards', true);
+
+// 9. Shuffle always yields a playable board
+const shuffled = shuffleBoard(createBoard());
+check('shuffle yields playable board', findMatches(shuffled).length === 0 && hasValidMove(shuffled));
+
+// 10. findAnyMove finds a move on a playable board
+const playable = createBoard();
+check('findAnyMove on fresh board', findAnyMove(playable) !== null);
+
+console.log(failures === 0 ? 'ALL TESTS PASSED' : `${failures} FAILURES`);
+process.exit(failures === 0 ? 0 : 1);
