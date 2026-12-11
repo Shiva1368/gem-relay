@@ -120,6 +120,11 @@ export function useGemGame(levelConfig: { targetScore: number; moves: number; go
     const adjacent = Math.abs(selected.row - row) + Math.abs(selected.col - col) === 1;
     if (!adjacent) { setSelected(pos); return; }
     const a = selected, b = pos;
+    // Ice seals occupy locked tiles: neither endpoint of a swap may be frozen.
+    if (iceCells.has(`${a.row},${a.col}`) || iceCells.has(`${b.row},${b.col}`)) {
+      setSelected(null);
+      return;
+    }
     setSelected(null);
     busyRef.current = true;
     const swapped = swappedBoard(boardRef.current, a, b);
