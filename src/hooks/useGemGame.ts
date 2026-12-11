@@ -35,6 +35,7 @@ export function useGemGame(levelConfig: { targetScore: number; moves: number; go
   const [iceCleared, setIceCleared] = useState(0);
   const [specialCleared, setSpecialCleared] = useState(0);
   const [iceCells, setIceCells] = useState<Set<string>>(() => makeIceSet(levelConfig.goal?.ice ?? 0, blockerCells));
+  const lockedCells = useMemo(() => new Set([...blockerCells, ...iceCells]), [blockerCells, iceCells]);
   const [selected, setSelected] = useState<Pos | null>(null);
   const [invalidShake, setInvalidShake] = useState(0);
   const [floats, setFloats] = useState<FloatText[]>([]);
@@ -74,8 +75,8 @@ export function useGemGame(levelConfig: { targetScore: number; moves: number; go
   }, []);
   const bumpActivity = useCallback(() => {
     setHint(null); clearIdleTimer();
-    idleTimerRef.current = window.setTimeout(() => setHint(findAnyMove(boardRef.current)), 5000);
-  }, [clearIdleTimer]);
+    idleTimerRef.current = window.setTimeout(() => setHint(findAnyMove(boardRef.current, lockedCells)), 5000);
+  }, [clearIdleTimer, lockedCells]);
   useEffect(() => { bumpActivity(); return clearIdleTimer; }, [bumpActivity, clearIdleTimer]);
 
   const addFloat = useCallback((row: number, col: number, text: string, tone: FloatText['tone']) => {
@@ -138,8 +139,8 @@ export function useGemGame(levelConfig: { targetScore: number; moves: number; go
       setLandingIds(new Set());
       await sleep(60);
     }
-    if (cascade > 0 && !hasValidMove(current)) {
-      current = shuffleBoard(current, blockerCells); setBoard(current); await sleep(400);
+    if (cascade > 0 && !hasValidMove(current, new Set([...blockerCells, ...currentIce]))) {
+      current = shuffleBoard(current, blockerCells, new Set([...blockerCells, ...currentIce])); setBoard(current); await sleep(400);
     }
     return { score: runningScore, cascade, collected: collectedThisMove, iceCleared: iceThisMove, specialCleared: specialThisMove };
   }, [addFloat, addSparks, levelConfig.goal, blockerCells]);
