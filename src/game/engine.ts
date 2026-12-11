@@ -47,12 +47,16 @@ export function areAdjacent(a: Pos, b: Pos): boolean {
 /**
  * Create a board with no pre-existing matches and at least one valid move.
  */
-export function createBoard(): Board {
+export function createBoard(blockers: ReadonlySet<string> = new Set()): Board {
   let board: Board;
   do {
     board = Array.from({ length: BOARD_SIZE }, () =>
       Array.from({ length: BOARD_SIZE }, () => makeGem(randomType()))
     );
+    for (const key of blockers) {
+      const [row, col] = key.split(',').map(Number);
+      if (inBounds(row, col)) board[row][col] = null;
+    }
     // Remove initial matches by re-rolling matched cells.
     let changed = true;
     while (changed) {
@@ -255,22 +259,20 @@ export function hasValidMove(board: Board): boolean {
 /**
  * Shuffle gem types until the board has no matches and at least one valid move.
  */
-export function shuffleBoard(board: Board): Board {
+export function shuffleBoard(board: Board, blockers: ReadonlySet<string> = new Set()): Board {
   const next = cloneBoard(board);
   for (let attempt = 0; attempt < 200; attempt++) {
-    const types = next.flatMap((row) => row.map((cell) => (cell ? cell.type : 0)));
+    const positions = next.flatMap((row, r) => row.map((cell, col) => cell ? { row: r, col } : null).filter((pos): pos is Pos => pos !== null));
+    const types = positions.map(({ row, col }) => next[row][col]!.type);
     for (let i = types.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [types[i], types[j]] = [types[j], types[i]];
     }
-    let k = 0;
-    for (let row = 0; row < BOARD_SIZE; row++) {
-      for (let col = 0; col < BOARD_SIZE; col++) {
-        const cell = next[row][col];
-        if (cell) cell.type = types[k++] as GemType;
-      }
-    }
+    positions.forEach(({ row, col }, index) => {
+      const cell = next[row][col];
+      if (cell) cell.type = types[index] as GemType;
+    });
     if (findMatches(next).length === 0 && hasValidMove(next)) return next;
   }
-  return createBoard();
+  return createBoard(blockers);
 }
