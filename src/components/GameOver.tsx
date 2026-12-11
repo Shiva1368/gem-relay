@@ -5,11 +5,11 @@ import { Trophy, Skull, Star } from 'lucide-react';
 import type { Phase } from '@/hooks/useGemGame';
 
 interface GameOverProps {
-  phase: Phase; score: number; movesLeft: number; bestCombo: number; targetScore: number;
+  phase: Phase; score: number; movesLeft: number; bestCombo: number;
   objective: string; level: number; earnedStars: number; onPlayAgain: () => void;
   onNextLevel?: () => void; onBackToMap: () => void;
 }
-export default function GameOver({ phase, score, movesLeft, bestCombo, targetScore, objective, level, earnedStars, onPlayAgain, onNextLevel, onBackToMap }: GameOverProps) {
+export default function GameOver({ phase, score, movesLeft, bestCombo, objective, level, earnedStars, onPlayAgain, onNextLevel, onBackToMap }: GameOverProps) {
   const [name, setName] = useState('');
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
