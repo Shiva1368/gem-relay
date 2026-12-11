@@ -95,7 +95,7 @@ export function useGemGame(levelConfig: { targetScore: number; moves: number; go
 
   const resolveBoard = useCallback(async (startBoard: Board, startScore: number, startIce: Set<string>) => {
     let current = startBoard;
-    let currentIce = new Set(startIce);
+    const currentIce = new Set(startIce);
     let runningScore = startScore;
     let cascade = 0;
     let collectedThisMove = 0;
@@ -188,7 +188,7 @@ export function useGemGame(levelConfig: { targetScore: number; moves: number; go
     else if (nextMoves <= 0) setPhase('lost');
     busyRef.current = false;
     bumpActivity();
-  }, [selected, movesLeft, phase, score, board, resolveBoard, bumpActivity, iceCells, collected, iceCleared, bestCombo, levelConfig.goal, levelConfig.targetScore]);
+  }, [selected, movesLeft, phase, score, board, resolveBoard, bumpActivity, iceCells, collected, iceCleared, specialCleared, bestCombo, levelConfig.goal, levelConfig.targetScore]);
 
   const restart = useCallback(() => {
     busyRef.current = false;
