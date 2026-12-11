@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Lock, Map, Play, Star, Trophy, Target, Snowflake, Zap } from 'lucide-react';
+import { Lock, Map, Play, Star, Trophy, Target, Snowflake, Zap, Sparkles, Crown } from 'lucide-react';
 import BoardView from '@/components/BoardView';
 import GameOver from '@/components/GameOver';
 import Leaderboard from '@/components/Leaderboard';
@@ -63,9 +63,9 @@ function LevelMap({ progress, selected, onSelect, onPlay }: {
 export default function Game() {
   const [progress, setProgress] = useState<CampaignProgress>(() => loadCampaignProgress());
   const [selectedLevel, setSelectedLevel] = useState(1);
-  const [screen, setScreen] = useState<'map' | 'game'>('map');
+  const [screen, setScreen] = useState<'start' | 'map' | 'game'>('start');
   const level = CAMPAIGN_LEVELS[selectedLevel - 1];
-  const game = useGemGame({ targetScore: level.targetScore, moves: level.moves, goal: level.goal, obstacles: level.obstacles });
+  const game = useGemGame({ targetScore: level.targetScore, moves: level.moves, goal: level.goal, obstacles: level.obstacles, obstaclePattern: level.obstaclePattern });
   const runOver = game.phase === 'won' || game.phase === 'lost';
   const scoreProgress = level.goal.score ? Math.min(1, game.score / level.goal.score) : 0;
   const [showBoard, setShowBoard] = useState(false);
@@ -96,11 +96,27 @@ export default function Game() {
     setScreen('game');
   };
 
-  if (screen === 'map') return <div className="min-h-screen bg-[#09090d] bg-[radial-gradient(ellipse_at_top,#292016_0%,#09090d_58%)] text-white"><LevelMap progress={progress} selected={selectedLevel} onSelect={setSelectedLevel} onPlay={startLevel}/></div>;
+  if (screen === 'start') return (
+    <main className="game-backdrop relative flex min-h-[100svh] w-full items-center justify-center overflow-hidden px-5 py-10 text-white">
+      <div className="pointer-events-none absolute -left-20 top-10 h-64 w-64 rounded-full bg-fuchsia-500/20 blur-3xl"/>
+      <div className="pointer-events-none absolute -right-20 bottom-10 h-72 w-72 rounded-full bg-cyan-400/20 blur-3xl"/>
+      <section className="start-card overlay-in relative z-10 mx-auto w-full max-w-md rounded-[2rem] border border-white/15 p-7 text-center shadow-2xl sm:p-9">
+        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-[1.7rem] border border-amber-100/30 bg-gradient-to-br from-amber-200/30 to-fuchsia-400/20 text-amber-100 shadow-[0_0_50px_rgba(251,191,36,.2)]"><Crown size={42}/></div>
+        <p className="mt-6 text-[10px] font-black uppercase tracking-[.42em] text-cyan-100">A magical match adventure</p>
+        <h1 className="mt-3 text-5xl font-black tracking-tight sm:text-6xl">GEM<span className="text-amber-300"> RELAY</span></h1>
+        <p className="mx-auto mt-4 max-w-xs text-sm leading-6 text-indigo-100/75">Match sparkling gems, unleash crystal blasts and restore the ten enchanted realms.</p>
+        <div className="mx-auto mt-7 flex max-w-xs items-center justify-center gap-3">{GEM_LEGEND.map((type) => <span key={type} className="h-10 w-10 drop-shadow-[0_0_12px_rgba(255,255,255,.25)]"><Gem type={type}/></span>)}</div>
+        <button onClick={() => setScreen('map')} className="mt-9 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-amber-200 via-yellow-300 to-orange-300 py-4 text-base font-black text-indigo-950 shadow-[0_10px_35px_rgba(251,191,36,.25)] transition hover:scale-[1.02] active:scale-[.98]"><Sparkles size={19}/> PLAY ADVENTURE <Play size={17} fill="currentColor"/></button>
+        <p className="mt-4 text-[10px] font-semibold uppercase tracking-[.25em] text-white/40">10 realms · 3-star challenges · endless combos</p>
+      </section>
+    </main>
+  );
+
+  if (screen === 'map') return <div className="game-backdrop min-h-[100svh] text-white"><LevelMap progress={progress} selected={selectedLevel} onSelect={setSelectedLevel} onPlay={startLevel}/></div>;
 
   return (
-    <div className="min-h-screen bg-[#09090d] bg-[radial-gradient(ellipse_at_top,#292016_0%,#09090d_58%)] text-white">
-      <div className="mx-auto flex w-full max-w-md flex-col gap-3 px-4 py-4">
+    <div className="game-backdrop min-h-[100svh] text-white">
+      <div className="mx-auto flex min-h-[100svh] w-full max-w-md flex-col gap-3 px-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] sm:px-4">
         <header className="flex items-center justify-between"><button onClick={() => setScreen('map')} className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold text-zinc-300 hover:bg-white/10">← World map</button><div className="text-right"><p className="text-[9px] font-bold uppercase tracking-[0.25em] text-amber-300">Level {selectedLevel} / 10</p><h1 className="text-xl font-black">GEM<span className="text-amber-400"> RELAY</span></h1></div></header>
         <section className="rounded-2xl border border-white/10 bg-zinc-900/90 p-3 shadow-lg">
           <div className="flex items-center justify-between"><div><p className="text-[10px] uppercase tracking-wider text-zinc-500">{level.region}</p><p className="text-lg font-extrabold">{level.name}</p></div><div className="text-right"><p className="text-[10px] uppercase text-zinc-500">Moves left</p><p className={`text-2xl font-black tabular-nums ${game.movesLeft<=4?'text-rose-400':'text-white'}`}>{game.movesLeft}<span className="text-sm text-zinc-600">/{level.moves}</span></p></div></div>
