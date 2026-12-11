@@ -45,11 +45,11 @@ const FALL_MS = 340;
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export function useGemGame() {
+export function useGemGame(levelConfig: { targetScore: number; moves: number } = { targetScore: TARGET_SCORE, moves: MAX_MOVES }) {
   const [board, setBoard] = useState<Board>(() => createBoard());
   const [phase, setPhase] = useState<Phase>('idle');
   const [score, setScore] = useState(0);
-  const [movesLeft, setMovesLeft] = useState(MAX_MOVES);
+  const [movesLeft, setMovesLeft] = useState(levelConfig.moves);
   const [bestCombo, setBestCombo] = useState(0);
   const [selected, setSelected] = useState<Pos | null>(null);
   const [invalidShake, setInvalidShake] = useState(0);
@@ -224,7 +224,7 @@ export function useGemGame() {
 
       const result = await resolveBoard(swapped, score);
 
-      if (result.score >= TARGET_SCORE) {
+      if (result.score >= levelConfig.targetScore) {
         setPhase('won');
       } else if (nextMoves <= 0) {
         setPhase('lost');
@@ -232,7 +232,7 @@ export function useGemGame() {
       busyRef.current = false;
       bumpActivity();
     },
-    [selected, movesLeft, phase, score, board, resolveBoard, bumpActivity]
+    [selected, movesLeft, phase, score, board, resolveBoard, bumpActivity, levelConfig.targetScore]
   );
 
   const restart = useCallback(() => {
@@ -240,7 +240,7 @@ export function useGemGame() {
     setBoard(createBoard());
     setPhase('idle');
     setScore(0);
-    setMovesLeft(MAX_MOVES);
+    setMovesLeft(levelConfig.moves);
     setBestCombo(0);
     setSelected(null);
     setFloats([]);
@@ -250,13 +250,15 @@ export function useGemGame() {
     setSwapping(null);
     setHint(null);
     bumpActivity();
-  }, [bumpActivity]);
+  }, [bumpActivity, levelConfig.moves]);
 
   return {
     board,
     phase,
     score,
     movesLeft,
+    totalMoves: levelConfig.moves,
+    targetScore: levelConfig.targetScore,
     bestCombo,
     selected,
     poppingIds,
