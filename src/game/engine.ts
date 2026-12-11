@@ -148,7 +148,7 @@ export function swappedBoard(board: Board, a: Pos, b: Pos): Board | null {
  * Collapse every column downward and fill empty cells with fresh gems.
  * Pure: returns a new board plus animation data.
  */
-export function applyGravity(board: Board): GravityResult {
+export function applyGravity(board: Board, blockers: ReadonlySet<string> = new Set()): GravityResult {
   const next: Board = Array.from({ length: BOARD_SIZE }, () =>
     Array<Cell | null>(BOARD_SIZE).fill(null)
   );
@@ -156,35 +156,71 @@ export function applyGravity(board: Board): GravityResult {
   const spawned: GravityResult['spawned'] = [];
 
   for (let col = 0; col < BOARD_SIZE; col++) {
-    // Collect surviving gems bottom-up, preserving their relative order.
-    const surviving: Cell[] = [];
-    for (let row = BOARD_SIZE - 1; row >= 0; row--) {
-      const cell = board[row][col];
-      if (cell) surviving.push(cell);
+    let segmentStart = 0;
+    const settleSegment = (start: number, end: number) => {
+      if (start > end) return;
+      const surviving: { cell: Cell; fromRow: number }[] = [];
+      for (let row = end; row >= start; row--) {
+        const cell = board[row][col];
+        if (cell) surviving.push({ cell, fromRow: row });
+      }
+      const spawnCount = end - start + 1 - surviving.length;
+      surviving.forEach(({ cell, fromRow }, index) => {
+        const toRow = end - index;
+        next[toRow][col] = cell;
+        if (fromRow !== toRow) drops.push({ id: cell.id, col, fromRow, toRow });
+      });
+      for (let row = start; row < start + spawnCount; row++) {
+        const gem = makeGem(randomType());
+        next[row][col] = gem;
+        spawned.push({ id: gem.id, col, row });
+      }
+    };
+
+    for (let row = 0; row < BOARD_SIZE; row++) {
+      if (!blockers.has(`${row},${col}`)) continue;
+      settleSegment(segmentStart, row - 1);
+      next[row][col] = board[row][col];
+      segmentStart = row + 1;
     }
+    settleSegment(segmentStart, BOARD_SIZE - 1);
+  }
+  return { board: next, drops, spawned };
+}
 
-    const spawnCount = BOARD_SIZE - surviving.length;
-    // Original row of each surviving gem (they keep order, stacked at bottom).
-    let originalRow = BOARD_SIZE - 1;
-    surviving.forEach((gem, idx) => {
-      const toRow = BOARD_SIZE - 1 - idx;
-      // Find the gem's original row by scanning from bottom for matching id.
-      while (originalRow >= 0 && board[originalRow][col]?.id !== gem.id) originalRow--;
-      drops.push({ id: gem.id, col, fromRow: originalRow, toRow });
-      next[toRow][col] = gem;
-      originalRow--;
-    });
-
-    // Fresh gems fall into the top slots.
-    for (let i = 0; i < spawnCount; i++) {
-      const row = spawnCount - 1 - i;
-      const gem = makeGem(randomType());
-      next[row][col] = gem;
-      spawned.push({ id: gem.id, col, row });
+/** Four-gem lines clear their full row/column; five-gem lines cross-clear both. */
+export function specialClearCells(matches: Match[]): Pos[] {
+  const cells = new Map<string, Pos>();
+  for (const match of matches) {
+    for (const pos of match.cells) cells.set(`${pos.row},${pos.col}`, pos);
+    if (match.length < 4) continue;
+    const horizontal = match.cells.every((pos) => pos.row === match.cells[0].row);
+    const vertical = match.cells.every((pos) => pos.col === match.cells[0].col);
+    if (horizontal) {
+      for (let col = 0; col < BOARD_SIZE; col++) {
+        const pos = { row: match.cells[0].row, col };
+        cells.set(`${pos.row},${pos.col}`, pos);
+      }
+    }
+    if (vertical) {
+      for (let row = 0; row < BOARD_SIZE; row++) {
+        const pos = { row, col: match.cells[0].col };
+        cells.set(`${pos.row},${pos.col}`, pos);
+      }
+    }
+    if (match.length >= 5 && (horizontal || vertical)) {
+      const pivot = match.cells[Math.floor(match.cells.length / 2)];
+      for (let col = 0; col < BOARD_SIZE; col++) {
+        const pos = { row: pivot.row, col };
+        cells.set(`${pos.row},${pos.col}`, pos);
+      }
+      for (let row = 0; row < BOARD_SIZE; row++) {
+        const pos = { row, col: pivot.col };
+        cells.set(`${pos.row},${pos.col}`, pos);
+      }
     }
   }
-
-  return { board: next, drops, spawned };
+  return [...cells.values()];
 }
 
 /**
