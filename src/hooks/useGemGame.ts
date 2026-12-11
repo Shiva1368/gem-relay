@@ -8,8 +8,8 @@ export interface FloatText { id: number; row: number; col: number; text: string;
 export interface Spark { id: number; row: number; col: number; }
 export interface HintPair { a: Pos; b: Pos; }
 const BLOCKER_LAYOUT: Pos[] = [
-  {row:1,col:3},{row:3,col:1},{row:3,col:5},{row:5,col:3},
-  {row:1,col:1},{row:1,col:5},{row:5,col:1},{row:5,col:5},
+  {row:0,col:0},{row:0,col:6},{row:2,col:0},{row:2,col:6},
+  {row:4,col:0},{row:4,col:6},{row:6,col:0},{row:6,col:6},
 ];
 function makeBlockerSet(count: number): Set<string> { return new Set(BLOCKER_LAYOUT.slice(0, count).map(({row,col}) => `${row},${col}`)); }
 const ICE_LAYOUT: Pos[] = [
