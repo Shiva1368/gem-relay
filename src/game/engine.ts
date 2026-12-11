@@ -231,18 +231,19 @@ export function specialClearCells(matches: Match[]): Pos[] {
 /**
  * Any adjacent swap that would produce a match.
  */
-export function findAnyMove(board: Board): { a: Pos; b: Pos } | null {
+export function findAnyMove(board: Board, locked: ReadonlySet<string> = new Set()): { a: Pos; b: Pos } | null {
   for (let row = 0; row < BOARD_SIZE; row++) {
     for (let col = 0; col < BOARD_SIZE; col++) {
+      if (locked.has(`${row},${col}`)) continue;
       const right: Pos = { row, col: col + 1 };
-      if (col + 1 < BOARD_SIZE) {
+      if (col + 1 < BOARD_SIZE && !locked.has(`${row},${col + 1}`)) {
         const test = swappedBoard(board, { row, col }, right);
         if (test && findMatches(test).length > 0) {
           return { a: { row, col }, b: right };
         }
       }
       const down: Pos = { row: row + 1, col };
-      if (row + 1 < BOARD_SIZE) {
+      if (row + 1 < BOARD_SIZE && !locked.has(`${row + 1},${col}`)) {
         const test = swappedBoard(board, { row, col }, down);
         if (test && findMatches(test).length > 0) {
           return { a: { row, col }, b: down };
@@ -253,17 +254,17 @@ export function findAnyMove(board: Board): { a: Pos; b: Pos } | null {
   return null;
 }
 
-export function hasValidMove(board: Board): boolean {
-  return findAnyMove(board) !== null;
+export function hasValidMove(board: Board, locked: ReadonlySet<string> = new Set()): boolean {
+  return findAnyMove(board, locked) !== null;
 }
 
 /**
  * Shuffle gem types until the board has no matches and at least one valid move.
  */
-export function shuffleBoard(board: Board, blockers: ReadonlySet<string> = new Set()): Board {
+export function shuffleBoard(board: Board, blockers: ReadonlySet<string> = new Set(), locked: ReadonlySet<string> = blockers): Board {
   const next = cloneBoard(board);
   for (let attempt = 0; attempt < 200; attempt++) {
-    const positions = next.flatMap((row, r) => row.map((cell, col) => cell ? { row: r, col } : null).filter((pos): pos is Pos => pos !== null));
+    const positions = next.flatMap((row, r) => row.map((cell, col) => cell && !locked.has(`${r},${col}`) ? { row: r, col } : null).filter((pos): pos is Pos => pos !== null));
     const types = positions.map(({ row, col }) => next[row][col]!.type);
     for (let i = types.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -273,7 +274,7 @@ export function shuffleBoard(board: Board, blockers: ReadonlySet<string> = new S
       const cell = next[row][col];
       if (cell) cell.type = types[index] as GemType;
     });
-    if (findMatches(next).length === 0 && hasValidMove(next)) return next;
+    if (findMatches(next).length === 0 && hasValidMove(next, locked)) return next;
   }
-  return createBoard(blockers);
+  return next;
 }
