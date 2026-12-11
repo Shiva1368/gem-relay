@@ -1,31 +1,36 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { applyGravity, createBoard, findAnyMove, findMatches, hasValidMove, pointsForStep, shuffleBoard, specialClearCells, swappedBoard, type Board, type Pos } from '@/game/engine';
-import type { CampaignGoal } from '@/game/campaign';
+import type { CampaignGoal, ObstaclePattern } from '@/game/campaign';
 export type Phase = 'idle' | 'won' | 'lost';
 export const MAX_MOVES = 25;
 export const TARGET_SCORE = 1200;
 export interface FloatText { id: number; row: number; col: number; text: string; tone: 'normal' | 'cascade'; }
 export interface Spark { id: number; row: number; col: number; }
 export interface HintPair { a: Pos; b: Pos; }
-const BLOCKER_LAYOUT: Pos[] = [
-  {row:0,col:0},{row:0,col:6},{row:2,col:0},{row:2,col:6},
-  {row:4,col:0},{row:4,col:6},{row:6,col:0},{row:6,col:6},
-];
-function makeBlockerSet(count: number): Set<string> { return new Set(BLOCKER_LAYOUT.slice(0, count).map(({row,col}) => `${row},${col}`)); }
+const OBSTACLE_LAYOUTS: Record<ObstaclePattern, Pos[]> = {
+  corners: [{row:0,col:0},{row:0,col:6},{row:2,col:0},{row:2,col:6},{row:4,col:0},{row:4,col:6},{row:6,col:0},{row:6,col:6}],
+  cross: [{row:1,col:3},{row:3,col:1},{row:3,col:5},{row:5,col:3}],
+  pillars: [{row:1,col:1},{row:1,col:5},{row:3,col:1},{row:3,col:5},{row:5,col:1},{row:5,col:5}],
+  zigzag: [{row:1,col:1},{row:2,col:5},{row:3,col:2},{row:4,col:4},{row:5,col:1},{row:5,col:5}],
+  ring: [{row:1,col:2},{row:1,col:4},{row:2,col:1},{row:2,col:5},{row:4,col:1},{row:4,col:5},{row:5,col:2},{row:5,col:4}],
+};
+function makeBlockerSet(count: number, pattern: ObstaclePattern = 'corners'): Set<string> {
+  return new Set(OBSTACLE_LAYOUTS[pattern].slice(0, count).map(({row,col}) => `${row},${col}`));
+}
 const ICE_LAYOUT: Pos[] = [
   {row:1,col:1},{row:1,col:3},{row:1,col:5},{row:2,col:2},{row:2,col:4},{row:3,col:0},{row:3,col:3},{row:3,col:6},
   {row:4,col:1},{row:4,col:4},{row:5,col:2},{row:5,col:5},{row:0,col:2},{row:0,col:4},{row:6,col:2},{row:6,col:4},
 ];
 function makeIceSet(count: number, blockers: ReadonlySet<string> = new Set()): Set<string> {
   return new Set(ICE_LAYOUT.filter(({ row, col }) => !blockers.has(`${row},${col}`)).slice(0, count).map(({ row, col }) => `${row},${col}`));
- }
+}
 let floatId = 1;
 let sparkId = 1;
 const SWAP_MS = 180, POP_MS = 280, FALL_MS = 340;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export function useGemGame(levelConfig: { targetScore: number; moves: number; goal?: CampaignGoal; obstacles?: number } = { targetScore: TARGET_SCORE, moves: MAX_MOVES }) {
-  const blockerCells = useMemo(() => makeBlockerSet(levelConfig.obstacles ?? 0), [levelConfig.obstacles]);
+export function useGemGame(levelConfig: { targetScore: number; moves: number; goal?: CampaignGoal; obstacles?: number; obstaclePattern?: ObstaclePattern } = { targetScore: TARGET_SCORE, moves: MAX_MOVES }) {
+  const blockerCells = useMemo(() => makeBlockerSet(levelConfig.obstacles ?? 0, levelConfig.obstaclePattern), [levelConfig.obstacles, levelConfig.obstaclePattern]);
   const [board, setBoard] = useState<Board>(() => createBoard(blockerCells));
   const [phase, setPhase] = useState<Phase>('idle');
   const [score, setScore] = useState(0);
@@ -49,7 +54,6 @@ export function useGemGame(levelConfig: { targetScore: number; moves: number; go
   const boardRef = useRef(board);
   boardRef.current = board;
 
-  // A campaign selection changes the ruleset, not just the labels.
   useEffect(() => {
     setBoard(createBoard(blockerCells));
     setPhase('idle');
@@ -154,7 +158,6 @@ export function useGemGame(levelConfig: { targetScore: number; moves: number; go
     const adjacent = Math.abs(selected.row - row) + Math.abs(selected.col - col) === 1;
     if (!adjacent) { setSelected(pos); return; }
     const a = selected, b = pos;
-    // Ice seals occupy locked tiles: neither endpoint of a swap may be frozen.
     if (!boardRef.current[a.row][a.col] || !boardRef.current[b.row][b.col] || iceCells.has(`${a.row},${a.col}`) || iceCells.has(`${b.row},${b.col}`)) {
       setSelected(null);
       return;
