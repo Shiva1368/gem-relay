@@ -158,7 +158,7 @@ const blockedGravity = applyGravity(withGap, fixed);
 check('gravity preserves blocker position', blockedGravity.board[3][3] === blockedBoard[3][3]);
 check('gravity fills upper segment without crossing blocker', blockedGravity.board[0][3] !== null && blockedGravity.board[2][3] !== null);
 check('gravity fills lower segment independently', blockedGravity.board[4][3] !== null && blockedGravity.board[6][3] !== null);
-check('swap into blocker rejected', swappedBoard(blockedBoard.map((row) => row.map((cell) => cell ? { ...cell } : null)), { row: 2, col: 3 }, { row: 3, col: 3 }) === null);
+check('swap into blocker rejected', swappedBoard(withGap, { row: 2, col: 3 }, { row: 3, col: 3 }) === null);
 
 // 12. Four-in-a-row creates a line clear; five creates a cross clear.
 const fourMatch = [{ cells: [{row:2,col:1},{row:2,col:2},{row:2,col:3},{row:2,col:4}], length: 4 }];
