@@ -65,7 +65,7 @@ export default function GameOver({ phase, score, movesLeft, bestCombo, targetSco
             {won
               ? movesLeft > 0
                 ? `You beat the ${targetScore.toLocaleString()} target with ${movesLeft} move${movesLeft === 1 ? '' : 's'} to spare.`
-                : `You beat the ${TARGET_SCORE} target on your final move.`
+                : `You beat the ${targetScore.toLocaleString()} target on your final move.`
               : `You needed ${Math.max(0, targetScore - score).toLocaleString()} more points.`}
           </p>
         </div>
