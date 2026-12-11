@@ -9,10 +9,13 @@ Portfolio project for a Junior Game Developer application at Good Job Games.
 - Horizontal **and** vertical match detection (3 or more)
 - Gravity collapse, gem refill from the top, and **cascading chain reactions**
 - Scoring: 50 points per gem, bonus for 4+ runs, and a rising cascade multiplier (×1.5, ×2, ×2.5, …)
-- **25 moves** to reach the **1,200-point** target
+- **10-level campaign** with a world map, progressively increasing score targets, and tighter move budgets
+- Campaign unlocks, best star ratings (1–3), and progress are saved locally in the browser
+- Each level has its own objective score and move limit; the result screen offers replay, map navigation, and next-level progression
+- The first level starts with **25 moves** and a **1,200-point** target
 - Invalid swaps shake and snap back without costing a move
 - Board auto-shuffles if no valid moves remain, and a hint pulses after 5 seconds idle
-- Win/lose overlay with run stats, name entry, and a persistent top-10 leaderboard
+- Win/lose overlay with level-specific run stats, star rating, name entry, and a persistent top-10 leaderboard
 
 ## Technology Stack
 
