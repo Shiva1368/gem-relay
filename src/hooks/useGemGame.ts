@@ -128,7 +128,8 @@ export function useGemGame(levelConfig: { targetScore: number; moves: number; go
       if (iceThisMove > 0) addFloat(anchor.row, anchor.col, `ICE +${iceThisMove}`, 'cascade');
       await sleep(POP_MS);
       const cleared: Board = current.map((row) => row.map((cell) => (cell && popIds.has(cell.id) ? null : cell)));
-      const gravity = applyGravity(cleared, blockerCells);
+      const fixedCells = new Set([...blockerCells, ...currentIce]);
+      const gravity = applyGravity(cleared, fixedCells);
       setLandingIds(new Set(gravity.spawned.map((s) => s.id)));
       setPoppingIds(new Set());
       setBoard(gravity.board);
@@ -141,7 +142,7 @@ export function useGemGame(levelConfig: { targetScore: number; moves: number; go
       current = shuffleBoard(current, blockerCells); setBoard(current); await sleep(400);
     }
     return { score: runningScore, cascade, collected: collectedThisMove, iceCleared: iceThisMove, specialCleared: specialThisMove };
-  }, [addFloat, addSparks, levelConfig.goal]);
+  }, [addFloat, addSparks, levelConfig.goal, blockerCells]);
 
   const tapCell = useCallback(async (row: number, col: number) => {
     if (busyRef.current || phase !== 'idle' || movesLeft <= 0) return;
