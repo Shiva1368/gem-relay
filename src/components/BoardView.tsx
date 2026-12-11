@@ -18,13 +18,13 @@ export default function BoardView({ board, iceCells, selected, poppingIds, landi
   if (hint) { hintCells.add(`${hint.a.row},${hint.a.col}`); hintCells.add(`${hint.b.row},${hint.b.col}`); }
   return (
     <div key={invalidShake} className={`relative ${invalidShake > 0 ? 'board-shake' : ''}`}>
-      <div className="grid gap-1 sm:gap-1.5 rounded-[1.65rem] border border-white/10 bg-[#11131d] p-2.5 shadow-[0_24px_70px_-20px_rgba(0,0,0,.9)] sm:p-3" style={{ gridTemplateColumns: `repeat(${BOARD_SIZE}, minmax(0, 1fr))` }}>
+      <div className="crystal-board grid gap-1 sm:gap-1.5 rounded-[1.65rem] border border-cyan-100/15 bg-[#111827]/95 p-2.5 shadow-[0_24px_70px_-20px_rgba(0,0,0,.9),inset_0_1px_0_rgba(255,255,255,.08)] sm:p-3" style={{ gridTemplateColumns: `repeat(${BOARD_SIZE}, minmax(0, 1fr))` }}>
         {board.map((row, r) => row.map((cell, c) => {
           const key = `${r},${c}`, isSelected = !!selected && selected.row === r && selected.col === c;
           const isHint = hintCells.has(key), popping = !!cell && poppingIds.has(cell.id), landing = !!cell && landingIds.has(cell.id);
           const offset = swapOffsetFor(r, c), icy = iceCells.has(key);
           return (
-            <button key={`${r}-${c}`} type="button" aria-label={`gem row ${r + 1} column ${c + 1}${icy ? ', ice seal' : ''}`} disabled={disabled} onClick={() => onCellTap(r, c)} className={`relative aspect-square overflow-hidden rounded-[24%] border outline-none transition-colors focus-visible:ring-2 focus-visible:ring-white/70 ${icy ? 'border-cyan-100/70 bg-cyan-300/15 shadow-[inset_0_0_12px_rgba(125,211,252,.2)]' : 'border-white/[0.035] bg-white/[0.035]'}`}>
+            <button key={`${r}-${c}`} type="button" aria-label={`gem row ${r + 1} column ${c + 1}${icy ? ', ice seal' : ''}`} disabled={disabled} onClick={() => onCellTap(r, c)} className={`relative aspect-square overflow-hidden rounded-[21%] border outline-none transition-all duration-200 focus-visible:ring-2 focus-visible:ring-amber-200/80 ${icy ? 'border-cyan-100/80 bg-cyan-200/20 shadow-[inset_0_0_15px_rgba(125,211,252,.35)]' : 'border-white/[0.07] bg-gradient-to-br from-white/[0.09] to-white/[0.015] hover:border-white/20'}`}>
               {cell && <div className="absolute inset-0 transition-transform duration-[180ms] ease-in-out" style={offset ? { transform: offset, zIndex: 10 } : undefined}><Gem type={cell.type} selected={isSelected} hint={isHint && !isSelected} popping={popping} landing={landing}/></div>}
               {icy && <span className="pointer-events-none absolute inset-0 z-20 rounded-[24%] border-2 border-cyan-100/45 bg-cyan-100/15"><span className="absolute right-[10%] top-[7%] text-[10px] drop-shadow sm:text-xs">❄</span></span>}
               {sparks.some((s) => s.row === r && s.col === c) && <span className="pointer-events-none absolute inset-0 z-30 rounded-[24%]" style={{boxShadow:'0 0 18px 8px rgba(255,255,255,.7)',animation:'gem-pop 260ms ease-in forwards'}}/>}
