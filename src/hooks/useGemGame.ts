@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { applyGravity, createBoard, findAnyMove, findMatches, hasValidMove, pointsForStep, shuffleBoard, swappedBoard, type Board, type Pos } from '@/game/engine';
+import { applyGravity, createBoard, findAnyMove, findMatches, hasValidMove, pointsForStep, shuffleBoard, specialClearCells, swappedBoard, type Board, type Pos } from '@/game/engine';
 import type { CampaignGoal } from '@/game/campaign';
 export type Phase = 'idle' | 'won' | 'lost';
 export const MAX_MOVES = 25;
@@ -25,6 +25,7 @@ export function useGemGame(levelConfig: { targetScore: number; moves: number; go
   const [bestCombo, setBestCombo] = useState(0);
   const [collected, setCollected] = useState(0);
   const [iceCleared, setIceCleared] = useState(0);
+  const [specialCleared, setSpecialCleared] = useState(0);
   const [iceCells, setIceCells] = useState<Set<string>>(() => makeIceSet(levelConfig.goal?.ice ?? 0));
   const [selected, setSelected] = useState<Pos | null>(null);
   const [invalidShake, setInvalidShake] = useState(0);
@@ -69,6 +70,7 @@ export function useGemGame(levelConfig: { targetScore: number; moves: number; go
     let cascade = 0;
     let collectedThisMove = 0;
     let iceThisMove = 0;
+    let specialThisMove = 0;
     const collectType = levelConfig.goal?.collect?.type;
     for (;;) {
       const matches = findMatches(current);
@@ -78,15 +80,16 @@ export function useGemGame(levelConfig: { targetScore: number; moves: number; go
       runningScore += points;
       setScore(runningScore);
       setBestCombo((b) => Math.max(b, cascade));
+      const clearCells = specialClearCells(matches);
+      const specialCount = matches.filter((match) => match.length >= 4).length;
+      specialThisMove += specialCount;
       const popIds = new Set<number>();
-      for (const match of matches) {
-        for (const pos of match.cells) {
-          const cell = current[pos.row][pos.col];
-          if (!cell) continue;
-          popIds.add(cell.id);
-          if (collectType !== undefined && cell.type === collectType) collectedThisMove++;
-          if (currentIce.delete(`${pos.row},${pos.col}`)) iceThisMove++;
-        }
+      for (const pos of clearCells) {
+        const cell = current[pos.row][pos.col];
+        if (!cell) continue;
+        popIds.add(cell.id);
+        if (collectType !== undefined && cell.type === collectType) collectedThisMove++;
+        if (currentIce.delete(`${pos.row},${pos.col}`)) iceThisMove++;
       }
       if (iceThisMove > 0) setIceCells(new Set(currentIce));
       setPoppingIds(popIds);
@@ -108,7 +111,7 @@ export function useGemGame(levelConfig: { targetScore: number; moves: number; go
     if (cascade > 0 && !hasValidMove(current)) {
       current = shuffleBoard(current); setBoard(current); await sleep(400);
     }
-    return { score: runningScore, cascade, collected: collectedThisMove, iceCleared: iceThisMove };
+    return { score: runningScore, cascade, collected: collectedThisMove, iceCleared: iceThisMove, specialCleared: specialThisMove };
   }, [addFloat, addSparks, levelConfig.goal]);
 
   const tapCell = useCallback(async (row: number, col: number) => {
@@ -140,14 +143,16 @@ export function useGemGame(levelConfig: { targetScore: number; moves: number; go
     const result = await resolveBoard(swapped, score, iceCells);
     const nextCollected = collected + result.collected;
     const nextIceCleared = iceCleared + result.iceCleared;
+    const nextSpecialCleared = specialCleared + result.specialCleared;
     const nextBestCombo = Math.max(bestCombo, result.cascade);
-    setCollected(nextCollected); setIceCleared(nextIceCleared);
+    setCollected(nextCollected); setIceCleared(nextIceCleared); setSpecialCleared(nextSpecialCleared);
     const goal = levelConfig.goal ?? { score: levelConfig.targetScore };
     const completed =
       (goal.score === undefined || result.score >= goal.score) &&
       (goal.collect === undefined || nextCollected >= goal.collect.count) &&
       (goal.ice === undefined || nextIceCleared >= goal.ice) &&
-      (goal.cascade === undefined || nextBestCombo >= goal.cascade);
+      (goal.cascade === undefined || nextBestCombo >= goal.cascade) &&
+      (goal.special === undefined || nextSpecialCleared >= goal.special);
     if (completed) setPhase('won');
     else if (nextMoves <= 0) setPhase('lost');
     busyRef.current = false;
@@ -157,10 +162,10 @@ export function useGemGame(levelConfig: { targetScore: number; moves: number; go
   const restart = useCallback(() => {
     busyRef.current = false;
     setBoard(createBoard()); setPhase('idle'); setScore(0); setMovesLeft(levelConfig.moves);
-    setBestCombo(0); setCollected(0); setIceCleared(0); setIceCells(makeIceSet(levelConfig.goal?.ice ?? 0));
+    setBestCombo(0); setCollected(0); setIceCleared(0); setSpecialCleared(0); setIceCells(makeIceSet(levelConfig.goal?.ice ?? 0));
     setSelected(null); setFloats([]); setSparks([]); setPoppingIds(new Set()); setLandingIds(new Set()); setSwapping(null); setHint(null);
     bumpActivity();
   }, [bumpActivity, levelConfig.moves, levelConfig.goal]);
 
-  return { board, phase, score, movesLeft, totalMoves: levelConfig.moves, targetScore: levelConfig.targetScore, bestCombo, collected, iceCleared, iceCells, selected, poppingIds, landingIds, swapping, invalidShake, floats, sparks, hint, tapCell, restart };
+  return { board, phase, score, movesLeft, totalMoves: levelConfig.moves, targetScore: levelConfig.targetScore, bestCombo, collected, iceCleared, specialCleared, iceCells, selected, poppingIds, landingIds, swapping, invalidShake, floats, sparks, hint, tapCell, restart };
 }
