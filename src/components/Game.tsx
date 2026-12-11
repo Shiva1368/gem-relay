@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Lock, Map, Play, Star, Trophy } from 'lucide-react';
 import BoardView from '@/components/BoardView';
 import GameOver from '@/components/GameOver';
@@ -129,7 +129,7 @@ export default function Game() {
           <BoardView board={game.board} selected={game.selected} poppingIds={game.poppingIds} landingIds={game.landingIds} swapping={game.swapping} invalidShake={game.invalidShake} floats={game.floats} sparks={game.sparks} hint={game.hint} disabled={runOver} onCellTap={game.tapCell}/>
         </div>
         <p className="text-center text-[11px] text-zinc-600">Swap adjacent gems · Match lines · Trigger cascades</p>
-        {runOver && <GameOver key={`${selectedLevel}-${game.phase}-${game.score}`} phase={game.phase} score={game.score} movesLeft={game.movesLeft} bestCombo={game.bestCombo} targetScore={level.targetScore} level={selectedLevel} onPlayAgain={game.restart} onNextLevel={selectedLevel<10 && game.phase==='won' ? () => {setSelectedLevel(selectedLevel+1);setScreen('map');} : undefined}/>}
+        {runOver && <GameOver key={`${selectedLevel}-${game.phase}-${game.score}`} phase={game.phase} score={game.score} movesLeft={game.movesLeft} bestCombo={game.bestCombo} targetScore={level.targetScore} level={selectedLevel} earnedStars={starsForRun(game.score, level.targetScore, game.movesLeft, level.moves)} onPlayAgain={game.restart} onNextLevel={selectedLevel<10 && game.phase==='won' ? () => {setSelectedLevel(selectedLevel+1);setScreen('map');} : undefined}/>}
       </div>
     </div>
   );
