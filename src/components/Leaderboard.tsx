@@ -11,6 +11,11 @@ export default function Leaderboard({ compact = false }: LeaderboardProps) {
   const [error, setError] = useState(false);
 
   useEffect(() => {
+    if (!supabase) {
+      setRows([]);
+      return;
+    }
+
     let cancelled = false;
     const load = async () => {
       const { data, error: err } = await supabase
@@ -26,11 +31,19 @@ export default function Leaderboard({ compact = false }: LeaderboardProps) {
       }
       setRows(data ?? []);
     };
-    load();
+    void load();
     return () => {
       cancelled = true;
     };
   }, [compact]);
+
+  if (!supabase) {
+    return (
+      <p className="px-3 py-4 text-center text-sm text-zinc-500">
+        Online leaderboard is not configured for this deployment. Your campaign progress is saved on this device.
+      </p>
+    );
+  }
 
   if (error) {
     return (
