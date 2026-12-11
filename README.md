@@ -1,86 +1,121 @@
-# GEM RELAY
+# Gem Relay — Magical Match-3 Adventure
 
-A polished, fully playable 7×7 Match-3 puzzle game built with React and TypeScript.
-Portfolio project for a Junior Game Developer application at Good Job Games.
+A mobile-friendly Match-3 puzzle game built with **React, TypeScript, and Vite**. Gem Relay combines a 10-level campaign, handcrafted mission objectives, special gem clears, cascading matches, and locally saved progression in an installable Progressive Web App (PWA).
 
-## Gameplay
+**Play:** https://gem-relay.shivastudio.workers.dev/  
+**Repository:** https://github.com/Shiva1368/gem-relay
 
-- 7×7 board with **five gem types** and tap-to-select, adjacent-swap controls
-- Horizontal **and** vertical match detection (3 or more)
-- Gravity collapse, gem refill from the top, and **cascading chain reactions**
-- Scoring: 50 points per gem, bonus for 4+ runs, and a rising cascade multiplier (×1.5, ×2, ×2.5, …)
-- **10-level campaign** with a world map, progressively increasing score targets, and tighter move budgets
-- Campaign unlocks, best star ratings (1–3), and progress are saved locally in the browser
-- Ten handcrafted mission profiles: score attacks, colour collection, ice-seal clearing, cascade challenges, and multi-objective finales
-- Mission HUD tracks score, collection, cascades, ice seals, and special crystal bursts independently
-- Frozen gems are locked in place until cleared; they segment gravity and cannot be swapped
-- Permanent stone obstacles split columns into separate gravity lanes and remain fixed throughout a level
-- Four-gem matches trigger a row/column crystal burst; five-gem matches trigger a cross-shaped clear
-- Late campaign stages introduce handcrafted obstacle layouts and multi-objective combinations
-- The result screen offers replay, map navigation, stars, and next-level progression
-- The first level starts with **25 moves** and a **1,200-point** target
-- Invalid swaps shake and snap back without costing a move
-- Board auto-shuffles if no valid moves remain, and a hint pulses after 5 seconds idle
-- Win/lose overlay with level-specific run stats, star rating, name entry, and a persistent top-10 leaderboard
+> Portfolio project demonstrating frontend engineering, interactive game systems, TypeScript architecture, responsive UI, and PWA delivery.
 
-## Technology Stack
+## Overview
 
-| Layer      | Tech                          |
-| ---------- | ----------------------------- |
-| Frontend   | React 18, TypeScript, Vite    |
-| Styling    | Tailwind CSS, custom keyframe animations |
-| Icons      | lucide-react                  |
-| Backend    | Supabase (PostgreSQL + Data API) |
-| Language   | Pure TypeScript game engine (fully separated from UI) |
+Gem Relay is structured around a reusable game engine and a campaign-driven interface. Players swap adjacent gems on a 7×7 board, create matches, trigger cascades, and complete missions across ten themed realms. Each level introduces a different combination of objectives, move limits, and board obstacles.
+
+## Gameplay features
+
+- **10-level campaign** with a world map, level unlocks, and replayable stages.
+- **Mission-based objectives**, including score targets, gem collection, ice clearing, cascade goals, special crystal bursts, and combined objectives.
+- **Match-3 engine** supporting horizontal and vertical matches, gravity, refill, and chain reactions.
+- **Special clears:** four-gem matches create row/column crystal bursts; five-gem matches create a cross-shaped clear.
+- **Board mechanics:** frozen gems, fixed stone obstacles, and separate gravity lanes.
+- **Progression and scoring:** move budgets, score targets, 1–3 star ratings, and locally persisted campaign progress.
+- **Player feedback:** invalid-swap feedback, idle hints, automatic reshuffling when no valid moves remain, and level result summaries.
+- **Responsive controls and layout** designed for desktop and touch devices.
+
+## Installable PWA
+
+Gem Relay includes a web app manifest, app icon, and service worker. On supported browsers, players can add it to their home screen and launch it in a standalone app window.
+
+- Responsive mobile-first layout and portrait orientation.
+- Service-worker caching for the application shell and static assets.
+- Campaign progress stored locally in the browser.
+- HTTPS deployment on Cloudflare Workers.
+
+To install on Android, open the live game in Chrome, then use **Install app** or **Add to Home screen** from the browser menu when offered.
+
+## Technology
+
+| Area | Technologies |
+| --- | --- |
+| UI | React 18, TypeScript |
+| Build tooling | Vite |
+| Styling | Tailwind CSS, custom CSS animations |
+| Icons | lucide-react |
+| PWA | Web App Manifest, Service Worker |
+| Optional online leaderboard | Supabase (PostgreSQL) |
+| Hosting / CI | Cloudflare Workers, GitHub Actions |
 
 ## Architecture
 
-The game engine is **pure TypeScript logic** with zero React dependencies — the swap,
-match-detection, gravity, refill, cascade, scoring, and deadlock-detection rules live in
-`src/game/engine.ts`, and the React layer (`src/hooks/useGemGame.ts`, `src/components/`)
-consumes it as a plain library. This separation made the engine fully unit-testable
-before any UI existed (see `src/game/engine.test.ts`, 18 passing assertions).
+The core match-3 rules are kept separate from the React presentation layer:
 
-## Setup
+- `src/game/engine.ts` — board operations, swaps, match detection, gravity, refills, cascades, scoring, and move validation.
+- `src/game/campaign.ts` — level definitions, mission goals, star calculation, and local campaign progression.
+- `src/hooks/useGemGame.ts` — React state and game-flow orchestration.
+- `src/components/` — board rendering, gem visuals, campaign map, HUD, and result screens.
+- `src/lib/supabase.ts` — optional online leaderboard client.
 
-1. Install dependencies:
+This separation keeps the game logic independently testable and makes UI and campaign features easier to extend.
+
+## Run locally
+
+**Requirements:** Node.js 20+ and npm.
+
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/Shiva1368/gem-relay.git
+   cd gem-relay
+   ```
+
+2. Install dependencies:
    ```bash
    npm install
    ```
-2. Create a Supabase project (or use your own Postgres-backed backend) and add a
-   `.env` file at the project root with:
-   ```env
-   VITE_SUPABASE_URL=https://your-project.supabase.co
-   VITE_SUPABASE_ANON_KEY=your-anon-key
-   ```
-   The leaderboard table schema lives in `supabase/migrations/`.
-3. Run the dev server:
+
+3. Start the development server:
    ```bash
    npm run dev
    ```
-4. Build for production:
+
+4. Create a production build:
    ```bash
    npm run build
    ```
 
-## Project Structure
+5. Run the game-engine tests:
+   ```bash
+   npx tsx src/game/engine.test.ts
+   ```
 
+6. Run static checks:
+   ```bash
+   npm run typecheck
+   npm run lint
+   ```
+
+## Optional Supabase leaderboard
+
+The campaign and core gameplay do **not** require a backend. Campaign progress is saved locally in the browser. The shared online leaderboard is an optional integration.
+
+To enable it, create a Supabase project, apply the SQL migration in `supabase/migrations/`, and add these build-time environment variables:
+
+```env
+VITE_SUPABASE_URL=https://your-project.supabase.co
+VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
 ```
-src/
-├── components/     # UI: board, gems, HUD, overlays, leaderboard
-├── game/
-│   ├── engine.ts       # Pure match-3 logic (no React)
-│   └── engine.test.ts  # Engine unit tests
-├── hooks/
-│   └── useGemGame.ts   # React glue: turn flow, animations, scoring
-└── lib/
-    └── supabase.ts     # Database client + leaderboard types
-supabase/
-└── migrations/     # Leaderboard table schema + RLS policies
-```
 
-## Verification
+For local development, place them in a root-level `.env` file. For Cloudflare builds, configure them in the Worker build environment. Never commit real credentials; use the public anon key with appropriate Row Level Security policies and keep service-role keys private.
 
-- Engine logic: `npx tsx src/game/engine.test.ts` (all tests pass)
-- Type check: `npm run typecheck`
-- Production build: `npm run build`
+If these variables are not configured, the game remains playable and the online leaderboard displays an unavailable/configuration message.
+
+## Project status
+
+The active development and deployment branch is `feature/10-level-campaign`. The GitHub Actions workflow runs TypeScript checks, linting, and a production build for pushes to feature branches and the main branch.
+
+## Portfolio summary
+
+**Gem Relay** is a browser-based Match-3 game developed with React and TypeScript. It features a custom game engine, a 10-stage objective-driven campaign, cascading match mechanics, special clears, obstacle systems, local progression, responsive touch-friendly UI, and PWA installation support. The project demonstrates component-based frontend development, state management, game logic design, testing, and deployment workflows.
+
+---
+
+Created by [Shiva Hosseini](https://github.com/Shiva1368).
