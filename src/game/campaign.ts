@@ -7,21 +7,23 @@ export interface CampaignGoal {
   cascade?: number;
   special?: number;
 }
+export type ObstaclePattern = 'corners' | 'cross' | 'pillars' | 'zigzag' | 'ring';
 export interface CampaignLevel {
   id: number; name: string; region: string; targetScore: number; moves: number;
-  description: string; accent: string; goal: CampaignGoal; mechanic: string; obstacles?: number;
+  description: string; accent: string; goal: CampaignGoal; mechanic: string;
+  obstacles?: number; obstaclePattern?: ObstaclePattern;
 }
 export const CAMPAIGN_LEVELS: CampaignLevel[] = [
-  { id: 1, name: 'First Spark', region: 'Crystal Meadow', targetScore: 1200, moves: 25, description: 'Learn the rhythm of the gems.', accent: '#fbbf24', goal: { score: 1200 }, mechanic: 'Score attack' },
-  { id: 2, name: 'Tidal Path', region: 'Azure Coast', targetScore: 0, moves: 24, description: 'The tide only answers to blue.', accent: '#38bdf8', goal: { collect: { type: 1, count: 18 } }, mechanic: 'Collect 18 Tide gems' },
-  { id: 3, name: 'Verdant Rise', region: 'Emerald Wilds', targetScore: 0, moves: 24, description: 'Crack the frozen seals hidden beneath the gems.', accent: '#4ade80', goal: { ice: 8 }, mechanic: 'Break 8 ice seals' },
-  { id: 4, name: 'Sunken Ruins', region: 'Ancient Depths', targetScore: 0, moves: 23, description: 'One match is never enough. Trigger a chain reaction.', accent: '#a78bfa', goal: { cascade: 2, special: 1 }, mechanic: 'Chain reaction + crystal burst' },
-  { id: 5, name: 'Ember Pass', region: 'Cinder Highlands', targetScore: 1700, moves: 23, description: 'Feed the forge with ember gems while chasing a score target.', accent: '#fb7185', goal: { score: 1700, collect: { type: 0, count: 14 } }, mechanic: 'Score + collect Ember' },
-  { id: 6, name: 'Moonlit Grove', region: 'Silverwood', targetScore: 0, moves: 22, description: 'Clear the moon-ice and gather the grove’s living light.', accent: '#c4b5fd', goal: { ice: 12, collect: { type: 2, count: 12 } }, mechanic: 'Break ice + collect Leaf', obstacles: 4 },
-  { id: 7, name: 'Frost Crown', region: 'Glacier Summit', targetScore: 0, moves: 22, description: 'Build a three-step cascade and collect the golden suns.', accent: '#67e8f9', goal: { cascade: 3, collect: { type: 3, count: 15 }, special: 1 }, mechanic: 'x3 cascade + collect Sun' },
-  { id: 8, name: 'Stormbreak', region: 'Thunder Reach', targetScore: 0, moves: 21, description: 'The storm has sealed the board. Break the ice and gather Bloom gems.', accent: '#818cf8', goal: { ice: 15, collect: { type: 4, count: 16 } }, mechanic: 'Break ice + collect Bloom', obstacles: 6 },
-  { id: 9, name: 'Starlight Gate', region: 'Celestial Ridge', targetScore: 2300, moves: 21, description: 'Gather the Tides while keeping your score above the gate threshold.', accent: '#f0abfc', goal: { score: 2300, collect: { type: 1, count: 20 }, special: 2 }, mechanic: 'Score + collect Tide' },
-  { id: 10, name: 'The Grand Relay', region: 'Heart of the Realm', targetScore: 3000, moves: 22, description: 'The final trial combines every skill: score, ice, color collection and cascades.', accent: '#f59e0b', goal: { score: 3000, collect: { type: 0, count: 20 }, ice: 16, cascade: 3, special: 3 }, mechanic: 'Final multi-objective trial', obstacles: 8 },
+  { id: 1, name: 'First Spark', region: 'Crystal Meadow', targetScore: 1100, moves: 26, description: 'Warm up with quick matches and collect your first sparks.', accent: '#ffbd59', goal: { score: 1100, collect: { type: 0, count: 8 } }, mechanic: 'Score + Ember collection' },
+  { id: 2, name: 'Tidal Path', region: 'Azure Coast', targetScore: 0, moves: 24, description: 'Navigate the reef, collect Tide gems and create a crystal burst.', accent: '#38c9f5', goal: { collect: { type: 1, count: 16 }, special: 1 }, mechanic: 'Tide collection + crystal burst', obstacles: 4, obstaclePattern: 'cross' },
+  { id: 3, name: 'Verdant Rise', region: 'Emerald Wilds', targetScore: 900, moves: 23, description: 'Crack the frozen seals before the forest light fades.', accent: '#65e69a', goal: { score: 900, ice: 8 }, mechanic: 'Ice seals + score attack' },
+  { id: 4, name: 'Sunken Ruins', region: 'Ancient Depths', targetScore: 0, moves: 22, description: 'The ruins awaken only after a chain reaction and a crystal burst.', accent: '#b59aff', goal: { cascade: 2, special: 1, collect: { type: 2, count: 10 } }, mechanic: 'Cascade + Leaf collection + burst', obstacles: 4, obstaclePattern: 'pillars' },
+  { id: 5, name: 'Ember Pass', region: 'Cinder Highlands', targetScore: 1550, moves: 22, description: 'Feed the forge, break the frost and keep your score climbing.', accent: '#ff806f', goal: { score: 1550, collect: { type: 0, count: 14 }, ice: 5 }, mechanic: 'Score + Ember + ice', obstacles: 4, obstaclePattern: 'zigzag' },
+  { id: 6, name: 'Moonlit Grove', region: 'Silverwood', targetScore: 0, moves: 21, description: 'Clear the moon-ice while navigating narrow stone passages.', accent: '#c4b5fd', goal: { ice: 10, collect: { type: 2, count: 12 } }, mechanic: 'Ice + Leaf collection + stone maze', obstacles: 6, obstaclePattern: 'ring' },
+  { id: 7, name: 'Frost Crown', region: 'Glacier Summit', targetScore: 0, moves: 20, description: 'Build a three-step cascade, trigger two bursts and gather Suns.', accent: '#67e8f9', goal: { cascade: 3, collect: { type: 3, count: 14 }, special: 2 }, mechanic: 'x3 cascade + Sun collection + bursts', obstacles: 6, obstaclePattern: 'cross' },
+  { id: 8, name: 'Stormbreak', region: 'Thunder Reach', targetScore: 0, moves: 20, description: 'Break the storm seals, collect Bloom gems and blast through the rocks.', accent: '#8b9cff', goal: { ice: 12, collect: { type: 4, count: 15 }, special: 2 }, mechanic: 'Ice + Bloom + crystal bursts', obstacles: 6, obstaclePattern: 'zigzag' },
+  { id: 9, name: 'Starlight Gate', region: 'Celestial Ridge', targetScore: 2200, moves: 19, description: 'A tight route: score high, gather Tides and chain your matches.', accent: '#f0a8fa', goal: { score: 2200, collect: { type: 1, count: 18 }, cascade: 2, special: 2 }, mechanic: 'Score + Tide + cascade + bursts', obstacles: 8, obstaclePattern: 'pillars' },
+  { id: 10, name: 'The Grand Relay', region: 'Heart of the Realm', targetScore: 2900, moves: 20, description: 'The final trial combines every skill across a shifting field of stone and ice.', accent: '#ffc45c', goal: { score: 2900, collect: { type: 0, count: 18 }, ice: 14, cascade: 3, special: 3 }, mechanic: 'Ultimate multi-objective trial', obstacles: 8, obstaclePattern: 'ring' },
 ];
 export const CAMPAIGN_STORAGE_KEY = 'gem-relay-campaign-v1';
 export interface CampaignProgress { unlockedLevel: number; stars: Record<number, number>; }
