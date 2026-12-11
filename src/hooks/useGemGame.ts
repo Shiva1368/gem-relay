@@ -43,6 +43,7 @@ export function useGemGame(levelConfig: { targetScore: number; moves: number; go
   const [movesLeft, setMovesLeft] = useState(levelConfig.moves);
   const [bestCombo, setBestCombo] = useState(0);
   const [collected, setCollected] = useState(0);
+  const [collectedBonus, setCollectedBonus] = useState(0);
   const [iceCleared, setIceCleared] = useState(0);
   const [specialCleared, setSpecialCleared] = useState(0);
   const [iceCells, setIceCells] = useState<Set<string>>(() => new Set(initialIceCells));
@@ -67,6 +68,7 @@ export function useGemGame(levelConfig: { targetScore: number; moves: number; go
     setMovesLeft(levelConfig.moves);
     setBestCombo(0);
     setCollected(0);
+    setCollectedBonus(0);
     setIceCleared(0);
     setSpecialCleared(0);
     setIceCells(new Set(initialIceCells));
@@ -109,9 +111,11 @@ export function useGemGame(levelConfig: { targetScore: number; moves: number; go
     let runningScore = startScore;
     let cascade = 0;
     let collectedThisMove = 0;
+    let collectedBonusThisMove = 0;
     let iceThisMove = 0;
     let specialThisMove = 0;
     const collectType = levelConfig.goal?.collect?.type;
+    const collectBonusType = levelConfig.goal?.collectBonus?.type;
     for (;;) {
       const matches = findMatches(current);
       if (matches.length === 0) break;
@@ -129,6 +133,7 @@ export function useGemGame(levelConfig: { targetScore: number; moves: number; go
         if (!cell) continue;
         popIds.add(cell.id);
         if (collectType !== undefined && cell.type === collectType) collectedThisMove++;
+        if (collectBonusType !== undefined && cell.type === collectBonusType) collectedBonusThisMove++;
         if (currentIce.delete(`${pos.row},${pos.col}`)) iceThisMove++;
       }
       if (iceThisMove > 0) setIceCells(new Set(currentIce));
@@ -152,7 +157,7 @@ export function useGemGame(levelConfig: { targetScore: number; moves: number; go
     if (cascade > 0 && !hasValidMove(current, new Set([...blockerCells, ...currentIce]))) {
       current = shuffleBoard(current, blockerCells, new Set([...blockerCells, ...currentIce])); setBoard(current); await sleep(400);
     }
-    return { score: runningScore, cascade, collected: collectedThisMove, iceCleared: iceThisMove, specialCleared: specialThisMove };
+    return { score: runningScore, cascade, collected: collectedThisMove, collectedBonus: collectedBonusThisMove, iceCleared: iceThisMove, specialCleared: specialThisMove };
   }, [addFloat, addSparks, levelConfig.goal, blockerCells]);
 
   const tapCell = useCallback(async (row: number, col: number) => {
@@ -182,14 +187,16 @@ export function useGemGame(levelConfig: { targetScore: number; moves: number; go
     setMovesLeft(nextMoves);
     const result = await resolveBoard(swapped, score, iceCells);
     const nextCollected = collected + result.collected;
+    const nextCollectedBonus = collectedBonus + result.collectedBonus;
     const nextIceCleared = iceCleared + result.iceCleared;
     const nextSpecialCleared = specialCleared + result.specialCleared;
     const nextBestCombo = Math.max(bestCombo, result.cascade);
-    setCollected(nextCollected); setIceCleared(nextIceCleared); setSpecialCleared(nextSpecialCleared);
+    setCollected(nextCollected); setCollectedBonus(nextCollectedBonus); setIceCleared(nextIceCleared); setSpecialCleared(nextSpecialCleared);
     const goal = levelConfig.goal ?? { score: levelConfig.targetScore };
     const completed =
       (goal.score === undefined || result.score >= goal.score) &&
       (goal.collect === undefined || nextCollected >= goal.collect.count) &&
+      (goal.collectBonus === undefined || nextCollectedBonus >= goal.collectBonus.count) &&
       (goal.ice === undefined || nextIceCleared >= goal.ice) &&
       (goal.cascade === undefined || nextBestCombo >= goal.cascade) &&
       (goal.special === undefined || nextSpecialCleared >= goal.special);
@@ -197,15 +204,15 @@ export function useGemGame(levelConfig: { targetScore: number; moves: number; go
     else if (nextMoves <= 0) setPhase('lost');
     busyRef.current = false;
     bumpActivity();
-  }, [selected, movesLeft, phase, score, board, resolveBoard, bumpActivity, iceCells, collected, iceCleared, specialCleared, bestCombo, levelConfig.goal, levelConfig.targetScore]);
+  }, [selected, movesLeft, phase, score, board, resolveBoard, bumpActivity, iceCells, collected, iceCleared, specialCleared, bestCombo, levelConfig.goal, levelConfig.targetScore, collectedBonus]);
 
   const restart = useCallback(() => {
     busyRef.current = false;
     setBoard(createBoard(blockerCells, initialLockedCells)); setPhase('idle'); setScore(0); setMovesLeft(levelConfig.moves);
-    setBestCombo(0); setCollected(0); setIceCleared(0); setSpecialCleared(0); setIceCells(new Set(initialIceCells));
+    setBestCombo(0); setCollected(0); setCollectedBonus(0); setIceCleared(0); setSpecialCleared(0); setIceCells(new Set(initialIceCells));
     setSelected(null); setFloats([]); setSparks([]); setPoppingIds(new Set()); setLandingIds(new Set()); setSwapping(null); setHint(null);
     bumpActivity();
   }, [bumpActivity, levelConfig.moves, initialIceCells, initialLockedCells, blockerCells]);
 
-  return { board, blockerCells, phase, score, movesLeft, totalMoves: levelConfig.moves, targetScore: levelConfig.targetScore, bestCombo, collected, iceCleared, specialCleared, iceCells, selected, poppingIds, landingIds, swapping, invalidShake, floats, sparks, hint, tapCell, restart };
+  return { board, blockerCells, phase, score, movesLeft, totalMoves: levelConfig.moves, targetScore: levelConfig.targetScore, bestCombo, collected, collectedBonus, iceCleared, specialCleared, iceCells, selected, poppingIds, landingIds, swapping, invalidShake, floats, sparks, hint, tapCell, restart };
 }
