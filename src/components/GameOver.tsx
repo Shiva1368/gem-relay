@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import Leaderboard from '@/components/Leaderboard';
-import { Trophy, Skull } from 'lucide-react';
+import { Trophy, Skull, Star } from 'lucide-react';
 import type { Phase } from '@/hooks/useGemGame';
 
 interface GameOverProps {
@@ -11,11 +11,12 @@ interface GameOverProps {
   bestCombo: number;
   targetScore: number;
   level: number;
+  earnedStars: number;
   onPlayAgain: () => void;
   onNextLevel?: () => void;
 }
 
-export default function GameOver({ phase, score, movesLeft, bestCombo, targetScore, level, onPlayAgain, onNextLevel }: GameOverProps) {
+export default function GameOver({ phase, score, movesLeft, bestCombo, targetScore, level, earnedStars, onPlayAgain, onNextLevel }: GameOverProps) {
   const [name, setName] = useState('');
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -116,7 +117,7 @@ export default function GameOver({ phase, score, movesLeft, bestCombo, targetSco
           </div>
         )}
 
-        {won && <div className="mt-4 flex items-center justify-center gap-1 text-amber-300">{[1,2,3].map((n) => <Trophy key={n} size={15} className={n <= (movesLeft >= 8 ? 3 : movesLeft >= 3 ? 2 : 1) ? 'opacity-100' : 'opacity-25'} />)}<span className="ml-1 text-xs font-bold">LEVEL {level} COMPLETE</span></div>}
+        {won && <div className="mt-4 flex items-center justify-center gap-1 text-amber-300">{[1,2,3].map((n) => <Star key={n} size={17} fill={n <= earnedStars ? 'currentColor' : 'none'} className={n <= earnedStars ? 'opacity-100' : 'opacity-25'} />)}<span className="ml-1 text-xs font-bold">LEVEL {level} COMPLETE</span></div>}
 
         {onNextLevel && <button onClick={onNextLevel} className="mt-5 w-full rounded-xl bg-gradient-to-r from-amber-300 to-yellow-500 py-3 text-sm font-extrabold text-zinc-950 transition hover:brightness-110">Continue to Level {level + 1}</button>}
         <button
