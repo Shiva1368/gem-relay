@@ -8,6 +8,7 @@ import {
   findAnyMove,
   shuffleBoard,
   hasValidMove,
+  specialClearCells,
   type Board,
   type GemType,
 } from './engine';
@@ -139,6 +140,33 @@ check('shuffle yields playable board', findMatches(shuffled).length === 0 && has
 // 10. findAnyMove finds a move on a playable board
 const playable = createBoard();
 check('findAnyMove on fresh board', findAnyMove(playable) !== null);
+
+// 11. Blockers remain fixed and split gravity columns into independent segments
+const blockedBoard = boardFrom([
+  [0, 1, 2, 3, 4, 0, 1],
+  [1, 2, 3, 4, 0, 1, 2],
+  [2, 3, 4, 0, 1, 2, 3],
+  [3, 4, 0, 1, 2, 3, 4],
+  [4, 0, 1, 2, 3, 4, 0],
+  [0, 1, 2, 3, 4, 0, 1],
+  [1, 2, 3, 4, 0, 1, 2],
+]);
+const fixed = new Set(['3,3']);
+const withGap = blockedBoard.map((row) => row.map((cell) => cell ? { ...cell } : null));
+withGap[1][3] = null;
+const blockedGravity = applyGravity(withGap, fixed);
+check('gravity preserves blocker position', blockedGravity.board[3][3] === blockedBoard[3][3]);
+check('gravity fills upper segment without crossing blocker', blockedGravity.board[0][3] !== null && blockedGravity.board[2][3] !== null);
+check('gravity fills lower segment independently', blockedGravity.board[4][3] !== null && blockedGravity.board[6][3] !== null);
+check('swap into blocker rejected', swappedBoard(blockedBoard.map((row) => row.map((cell) => cell ? { ...cell } : null)), { row: 2, col: 3 }, { row: 3, col: 3 }) === null);
+
+// 12. Four-in-a-row creates a line clear; five creates a cross clear.
+const fourMatch = [{ cells: [{row:2,col:1},{row:2,col:2},{row:2,col:3},{row:2,col:4}], length: 4 }];
+const fourClear = specialClearCells(fourMatch);
+check('four-match clears entire row', fourClear.length === BOARD_SIZE && fourClear.every((pos) => pos.row === 2));
+const fiveMatch = [{ cells: [{row:2,col:1},{row:2,col:2},{row:2,col:3},{row:2,col:4},{row:2,col:5}], length: 5 }];
+const fiveClear = specialClearCells(fiveMatch);
+check('five-match creates cross clear', fiveClear.length === BOARD_SIZE * 2 - 1 && fiveClear.some((pos) => pos.row === 0 && pos.col === 3));
 
 console.log(failures === 0 ? 'ALL TESTS PASSED' : `${failures} FAILURES`);
 process.exit(failures === 0 ? 0 : 1);
