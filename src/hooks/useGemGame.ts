@@ -13,6 +13,10 @@ const OBSTACLE_LAYOUTS: Record<ObstaclePattern, Pos[]> = {
   pillars: [{row:1,col:1},{row:1,col:5},{row:3,col:1},{row:3,col:5},{row:5,col:1},{row:5,col:5}],
   zigzag: [{row:1,col:1},{row:2,col:5},{row:3,col:2},{row:4,col:4},{row:5,col:1},{row:5,col:5}],
   ring: [{row:1,col:2},{row:1,col:4},{row:2,col:1},{row:2,col:5},{row:4,col:1},{row:4,col:5},{row:5,col:2},{row:5,col:4}],
+  staircase: [{row:0,col:1},{row:1,col:2},{row:2,col:3},{row:3,col:4},{row:4,col:5},{row:5,col:6}],
+  lanes: [{row:1,col:1},{row:1,col:3},{row:1,col:5},{row:5,col:1},{row:5,col:3},{row:5,col:5}],
+  diamond: [{row:0,col:3},{row:1,col:2},{row:1,col:4},{row:3,col:0},{row:3,col:6},{row:5,col:2},{row:5,col:4},{row:6,col:3}],
+  fortress: [{row:1,col:1},{row:1,col:2},{row:1,col:4},{row:1,col:5},{row:3,col:1},{row:3,col:5},{row:5,col:1},{row:5,col:2}],
 };
 function makeBlockerSet(count: number, pattern: ObstaclePattern = 'corners'): Set<string> {
   return new Set(OBSTACLE_LAYOUTS[pattern].slice(0, count).map(({row,col}) => `${row},${col}`));
@@ -31,7 +35,9 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export function useGemGame(levelConfig: { targetScore: number; moves: number; goal?: CampaignGoal; obstacles?: number; obstaclePattern?: ObstaclePattern } = { targetScore: TARGET_SCORE, moves: MAX_MOVES }) {
   const blockerCells = useMemo(() => makeBlockerSet(levelConfig.obstacles ?? 0, levelConfig.obstaclePattern), [levelConfig.obstacles, levelConfig.obstaclePattern]);
-  const [board, setBoard] = useState<Board>(() => createBoard(blockerCells));
+  const initialIceCells = useMemo(() => makeIceSet(levelConfig.goal?.ice ?? 0, blockerCells), [levelConfig.goal?.ice, blockerCells]);
+  const initialLockedCells = useMemo(() => new Set([...blockerCells, ...initialIceCells]), [blockerCells, initialIceCells]);
+  const [board, setBoard] = useState<Board>(() => createBoard(blockerCells, initialLockedCells));
   const [phase, setPhase] = useState<Phase>('idle');
   const [score, setScore] = useState(0);
   const [movesLeft, setMovesLeft] = useState(levelConfig.moves);
@@ -39,7 +45,7 @@ export function useGemGame(levelConfig: { targetScore: number; moves: number; go
   const [collected, setCollected] = useState(0);
   const [iceCleared, setIceCleared] = useState(0);
   const [specialCleared, setSpecialCleared] = useState(0);
-  const [iceCells, setIceCells] = useState<Set<string>>(() => makeIceSet(levelConfig.goal?.ice ?? 0, blockerCells));
+  const [iceCells, setIceCells] = useState<Set<string>>(() => new Set(initialIceCells));
   const lockedCells = useMemo(() => new Set([...blockerCells, ...iceCells]), [blockerCells, iceCells]);
   const [selected, setSelected] = useState<Pos | null>(null);
   const [invalidShake, setInvalidShake] = useState(0);
@@ -55,7 +61,7 @@ export function useGemGame(levelConfig: { targetScore: number; moves: number; go
   boardRef.current = board;
 
   useEffect(() => {
-    setBoard(createBoard(blockerCells));
+    setBoard(createBoard(blockerCells, initialLockedCells));
     setPhase('idle');
     setScore(0);
     setMovesLeft(levelConfig.moves);
@@ -63,7 +69,7 @@ export function useGemGame(levelConfig: { targetScore: number; moves: number; go
     setCollected(0);
     setIceCleared(0);
     setSpecialCleared(0);
-    setIceCells(makeIceSet(levelConfig.goal?.ice ?? 0, blockerCells));
+    setIceCells(new Set(initialIceCells));
     setSelected(null);
     setFloats([]);
     setSparks([]);
@@ -72,7 +78,7 @@ export function useGemGame(levelConfig: { targetScore: number; moves: number; go
     setSwapping(null);
     setHint(null);
     busyRef.current = false;
-  }, [blockerCells, levelConfig.moves, levelConfig.goal]);
+  }, [blockerCells, initialLockedCells, initialIceCells, levelConfig.moves]);
 
   const clearIdleTimer = useCallback(() => {
     if (idleTimerRef.current !== null) { window.clearTimeout(idleTimerRef.current); idleTimerRef.current = null; }
@@ -195,11 +201,11 @@ export function useGemGame(levelConfig: { targetScore: number; moves: number; go
 
   const restart = useCallback(() => {
     busyRef.current = false;
-    setBoard(createBoard(blockerCells)); setPhase('idle'); setScore(0); setMovesLeft(levelConfig.moves);
-    setBestCombo(0); setCollected(0); setIceCleared(0); setSpecialCleared(0); setIceCells(makeIceSet(levelConfig.goal?.ice ?? 0, blockerCells));
+    setBoard(createBoard(blockerCells, initialLockedCells)); setPhase('idle'); setScore(0); setMovesLeft(levelConfig.moves);
+    setBestCombo(0); setCollected(0); setIceCleared(0); setSpecialCleared(0); setIceCells(new Set(initialIceCells));
     setSelected(null); setFloats([]); setSparks([]); setPoppingIds(new Set()); setLandingIds(new Set()); setSwapping(null); setHint(null);
     bumpActivity();
-  }, [bumpActivity, levelConfig.moves, levelConfig.goal, blockerCells]);
+  }, [bumpActivity, levelConfig.moves, initialIceCells, initialLockedCells, blockerCells]);
 
   return { board, blockerCells, phase, score, movesLeft, totalMoves: levelConfig.moves, targetScore: levelConfig.targetScore, bestCombo, collected, iceCleared, specialCleared, iceCells, selected, poppingIds, landingIds, swapping, invalidShake, floats, sparks, hint, tapCell, restart };
 }
