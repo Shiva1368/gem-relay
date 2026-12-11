@@ -14,9 +14,10 @@ interface GameOverProps {
   earnedStars: number;
   onPlayAgain: () => void;
   onNextLevel?: () => void;
+  onBackToMap: () => void;
 }
 
-export default function GameOver({ phase, score, movesLeft, bestCombo, targetScore, level, earnedStars, onPlayAgain, onNextLevel }: GameOverProps) {
+export default function GameOver({ phase, score, movesLeft, bestCombo, targetScore, level, earnedStars, onPlayAgain, onNextLevel, onBackToMap }: GameOverProps) {
   const [name, setName] = useState('');
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -120,6 +121,7 @@ export default function GameOver({ phase, score, movesLeft, bestCombo, targetSco
         {won && <div className="mt-4 flex items-center justify-center gap-1 text-amber-300">{[1,2,3].map((n) => <Star key={n} size={17} fill={n <= earnedStars ? 'currentColor' : 'none'} className={n <= earnedStars ? 'opacity-100' : 'opacity-25'} />)}<span className="ml-1 text-xs font-bold">LEVEL {level} COMPLETE</span></div>}
 
         {onNextLevel && <button onClick={onNextLevel} className="mt-5 w-full rounded-xl bg-gradient-to-r from-amber-300 to-yellow-500 py-3 text-sm font-extrabold text-zinc-950 transition hover:brightness-110">Continue to Level {level + 1}</button>}
+        <button onClick={onBackToMap} className="mt-3 w-full rounded-xl border border-white/10 bg-white/5 py-3 text-sm font-bold text-zinc-300 transition hover:bg-white/10">Back to World Map</button>
         <button
           onClick={onPlayAgain}
           className="mt-5 w-full rounded-xl bg-white py-3 text-sm font-extrabold text-zinc-950 transition hover:bg-zinc-200"
