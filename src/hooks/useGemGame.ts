@@ -7,6 +7,11 @@ export const TARGET_SCORE = 1200;
 export interface FloatText { id: number; row: number; col: number; text: string; tone: 'normal' | 'cascade'; }
 export interface Spark { id: number; row: number; col: number; }
 export interface HintPair { a: Pos; b: Pos; }
+const BLOCKER_LAYOUT: Pos[] = [
+  {row:1,col:3},{row:3,col:1},{row:3,col:5},{row:5,col:3},
+  {row:1,col:1},{row:1,col:5},{row:5,col:1},{row:5,col:5},
+];
+function makeBlockerSet(count: number): Set<string> { return new Set(BLOCKER_LAYOUT.slice(0, count).map(({row,col}) => `${row},${col}`)); }
 const ICE_LAYOUT: Pos[] = [
   {row:1,col:1},{row:1,col:3},{row:1,col:5},{row:2,col:2},{row:2,col:4},{row:3,col:0},{row:3,col:3},{row:3,col:6},
   {row:4,col:1},{row:4,col:4},{row:5,col:2},{row:5,col:5},{row:0,col:2},{row:0,col:4},{row:6,col:2},{row:6,col:4},
@@ -17,8 +22,9 @@ let sparkId = 1;
 const SWAP_MS = 180, POP_MS = 280, FALL_MS = 340;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export function useGemGame(levelConfig: { targetScore: number; moves: number; goal?: CampaignGoal } = { targetScore: TARGET_SCORE, moves: MAX_MOVES }) {
-  const [board, setBoard] = useState<Board>(() => createBoard());
+export function useGemGame(levelConfig: { targetScore: number; moves: number; goal?: CampaignGoal; obstacles?: number } = { targetScore: TARGET_SCORE, moves: MAX_MOVES }) {
+  const [blockerCells] = useState<Set<string>>(() => makeBlockerSet(levelConfig.obstacles ?? 0));
+  const [board, setBoard] = useState<Board>(() => createBoard(blockerCells));
   const [phase, setPhase] = useState<Phase>('idle');
   const [score, setScore] = useState(0);
   const [movesLeft, setMovesLeft] = useState(levelConfig.moves);
@@ -99,7 +105,7 @@ export function useGemGame(levelConfig: { targetScore: number; moves: number; go
       if (iceThisMove > 0) addFloat(anchor.row, anchor.col, `ICE +${iceThisMove}`, 'cascade');
       await sleep(POP_MS);
       const cleared: Board = current.map((row) => row.map((cell) => (cell && popIds.has(cell.id) ? null : cell)));
-      const gravity = applyGravity(cleared);
+      const gravity = applyGravity(cleared, blockerCells);
       setLandingIds(new Set(gravity.spawned.map((s) => s.id)));
       setPoppingIds(new Set());
       setBoard(gravity.board);
@@ -109,7 +115,7 @@ export function useGemGame(levelConfig: { targetScore: number; moves: number; go
       await sleep(60);
     }
     if (cascade > 0 && !hasValidMove(current)) {
-      current = shuffleBoard(current); setBoard(current); await sleep(400);
+      current = shuffleBoard(current, blockerCells); setBoard(current); await sleep(400);
     }
     return { score: runningScore, cascade, collected: collectedThisMove, iceCleared: iceThisMove, specialCleared: specialThisMove };
   }, [addFloat, addSparks, levelConfig.goal]);
@@ -124,7 +130,7 @@ export function useGemGame(levelConfig: { targetScore: number; moves: number; go
     if (!adjacent) { setSelected(pos); return; }
     const a = selected, b = pos;
     // Ice seals occupy locked tiles: neither endpoint of a swap may be frozen.
-    if (iceCells.has(`${a.row},${a.col}`) || iceCells.has(`${b.row},${b.col}`)) {
+    if (!boardRef.current[a.row][a.col] || !boardRef.current[b.row][b.col] || iceCells.has(`${a.row},${a.col}`) || iceCells.has(`${b.row},${b.col}`)) {
       setSelected(null);
       return;
     }
@@ -161,11 +167,11 @@ export function useGemGame(levelConfig: { targetScore: number; moves: number; go
 
   const restart = useCallback(() => {
     busyRef.current = false;
-    setBoard(createBoard()); setPhase('idle'); setScore(0); setMovesLeft(levelConfig.moves);
+    setBoard(createBoard(blockerCells)); setPhase('idle'); setScore(0); setMovesLeft(levelConfig.moves);
     setBestCombo(0); setCollected(0); setIceCleared(0); setSpecialCleared(0); setIceCells(makeIceSet(levelConfig.goal?.ice ?? 0));
     setSelected(null); setFloats([]); setSparks([]); setPoppingIds(new Set()); setLandingIds(new Set()); setSwapping(null); setHint(null);
     bumpActivity();
-  }, [bumpActivity, levelConfig.moves, levelConfig.goal]);
+  }, [bumpActivity, levelConfig.moves, levelConfig.goal, blockerCells]);
 
-  return { board, phase, score, movesLeft, totalMoves: levelConfig.moves, targetScore: levelConfig.targetScore, bestCombo, collected, iceCleared, specialCleared, iceCells, selected, poppingIds, landingIds, swapping, invalidShake, floats, sparks, hint, tapCell, restart };
+  return { board, blockerCells, phase, score, movesLeft, totalMoves: levelConfig.moves, targetScore: levelConfig.targetScore, bestCombo, collected, iceCleared, specialCleared, iceCells, selected, poppingIds, landingIds, swapping, invalidShake, floats, sparks, hint, tapCell, restart };
 }
