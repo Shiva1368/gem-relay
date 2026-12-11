@@ -147,3 +147,16 @@ body {
 .crystal-board { background: linear-gradient(145deg,rgba(35,57,111,.98),rgba(23,23,72,.98)) !important; border-color: rgba(165,243,252,.32) !important; box-shadow: 0 24px 70px -20px rgba(0,0,0,.85),0 0 38px rgba(59,130,246,.13),inset 0 1px 0 rgba(255,255,255,.12) !important; }
 button { touch-action: manipulation; }
 @media (max-width: 420px) { .crystal-board { gap: 3px !important; padding: 7px !important; border-radius: 1.15rem !important; } }
+
+/* Realm-specific atmosphere */
+.realm-theme { transition: background 500ms ease; }
+.realm-1 { background: radial-gradient(ellipse at 18% 18%,rgba(34,197,94,.32),transparent 42%),radial-gradient(ellipse at 85% 78%,rgba(251,191,36,.2),transparent 40%),linear-gradient(145deg,#102d37,#142b38 48%,#10152f); }
+.realm-2 { background: radial-gradient(ellipse at 15% 15%,rgba(14,165,233,.34),transparent 42%),radial-gradient(ellipse at 85% 85%,rgba(34,211,238,.2),transparent 42%),linear-gradient(145deg,#082d4a,#102a50 52%,#111b3a); }
+.realm-3 { background: radial-gradient(ellipse at 12% 18%,rgba(34,197,94,.28),transparent 42%),radial-gradient(ellipse at 88% 80%,rgba(132,204,22,.18),transparent 40%),linear-gradient(145deg,#10352d,#173c36 50%,#102b31); }
+.realm-4 { background: radial-gradient(ellipse at 18% 16%,rgba(167,139,250,.3),transparent 40%),radial-gradient(ellipse at 80% 82%,rgba(45,212,191,.18),transparent 40%),linear-gradient(145deg,#25204e,#172a4a 52%,#10152e); }
+.realm-5 { background: radial-gradient(ellipse at 15% 18%,rgba(249,115,22,.34),transparent 42%),radial-gradient(ellipse at 86% 82%,rgba(239,68,68,.2),transparent 40%),linear-gradient(145deg,#421d2a,#382333 52%,#17152e); }
+.realm-6 { background: radial-gradient(ellipse at 15% 16%,rgba(196,181,253,.28),transparent 42%),radial-gradient(ellipse at 84% 82%,rgba(96,165,250,.2),transparent 42%),linear-gradient(145deg,#25234d,#202e50 50%,#111a35); }
+.realm-7 { background: radial-gradient(ellipse at 15% 16%,rgba(103,232,249,.3),transparent 42%),radial-gradient(ellipse at 86% 82%,rgba(147,197,253,.2),transparent 42%),linear-gradient(145deg,#12324b,#1b3153 52%,#10172f); }
+.realm-8 { background: radial-gradient(ellipse at 15% 16%,rgba(129,140,248,.32),transparent 42%),radial-gradient(ellipse at 86% 82%,rgba(217,70,239,.2),transparent 42%),linear-gradient(145deg,#20234d,#28264d 52%,#11152f); }
+.realm-9 { background: radial-gradient(ellipse at 15% 16%,rgba(232,121,249,.3),transparent 42%),radial-gradient(ellipse at 86% 82%,rgba(96,165,250,.2),transparent 42%),linear-gradient(145deg,#321d4c,#1c2850 52%,#11152f); }
+.realm-10 { background: radial-gradient(ellipse at 15% 16%,rgba(251,191,36,.32),transparent 42%),radial-gradient(ellipse at 86% 82%,rgba(244,114,182,.2),transparent 42%),linear-gradient(145deg,#422b32,#33264b 52%,#17152f); }
