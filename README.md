@@ -12,7 +12,11 @@ Portfolio project for a Junior Game Developer application at Good Job Games.
 - **10-level campaign** with a world map, progressively increasing score targets, and tighter move budgets
 - Campaign unlocks, best star ratings (1–3), and progress are saved locally in the browser
 - Ten handcrafted mission profiles: score attacks, colour collection, ice-seal clearing, cascade challenges, and multi-objective finales
-- Mission HUD tracks each objective independently; ice seals sit on board cells and break when matched
+- Mission HUD tracks score, collection, cascades, ice seals, and special crystal bursts independently
+- Frozen gems are locked in place until cleared; they segment gravity and cannot be swapped
+- Permanent stone obstacles split columns into separate gravity lanes and remain fixed throughout a level
+- Four-gem matches trigger a row/column crystal burst; five-gem matches trigger a cross-shaped clear
+- Late campaign stages introduce handcrafted obstacle layouts and multi-objective combinations
 - The result screen offers replay, map navigation, stars, and next-level progression
 - The first level starts with **25 moves** and a **1,200-point** target
 - Invalid swaps shake and snap back without costing a move
