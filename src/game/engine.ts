@@ -141,6 +141,7 @@ export function pointsForStep(matches: Match[], cascadeLevel: number): number {
 export function swappedBoard(board: Board, a: Pos, b: Pos): Board | null {
   if (!inBounds(a.row, a.col) || !inBounds(b.row, b.col)) return null;
   if (!areAdjacent(a, b)) return null;
+  if (!board[a.row][a.col] || !board[b.row][b.col]) return null;
   const next = cloneBoard(board);
   const tmp = next[a.row][a.col];
   next[a.row][a.col] = next[b.row][b.col];
