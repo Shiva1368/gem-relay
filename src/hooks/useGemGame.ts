@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { applyGravity, createBoard, findAnyMove, findMatches, hasValidMove, pointsForStep, shuffleBoard, specialClearCells, swappedBoard, type Board, type Pos } from '@/game/engine';
-import type { CampaignGoal, ObstaclePattern } from '@/game/campaign';
+import { isGoalComplete, type CampaignGoal, type ObstaclePattern } from '@/game/campaign';
 export type Phase = 'idle' | 'won' | 'lost';
 export const MAX_MOVES = 25;
 export const TARGET_SCORE = 1200;
@@ -193,13 +193,14 @@ export function useGemGame(levelConfig: { targetScore: number; moves: number; go
     const nextBestCombo = Math.max(bestCombo, result.cascade);
     setCollected(nextCollected); setCollectedBonus(nextCollectedBonus); setIceCleared(nextIceCleared); setSpecialCleared(nextSpecialCleared);
     const goal = levelConfig.goal ?? { score: levelConfig.targetScore };
-    const completed =
-      (goal.score === undefined || result.score >= goal.score) &&
-      (goal.collect === undefined || nextCollected >= goal.collect.count) &&
-      (goal.collectBonus === undefined || nextCollectedBonus >= goal.collectBonus.count) &&
-      (goal.ice === undefined || nextIceCleared >= goal.ice) &&
-      (goal.cascade === undefined || nextBestCombo >= goal.cascade) &&
-      (goal.special === undefined || nextSpecialCleared >= goal.special);
+    const completed = isGoalComplete(goal, {
+      score: result.score,
+      collected: nextCollected,
+      collectedBonus: nextCollectedBonus,
+      iceCleared: nextIceCleared,
+      bestCascade: nextBestCombo,
+      specialCleared: nextSpecialCleared,
+    });
     if (completed) setPhase('won');
     else if (nextMoves <= 0) setPhase('lost');
     busyRef.current = false;
