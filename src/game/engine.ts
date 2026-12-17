@@ -47,12 +47,16 @@ export function areAdjacent(a: Pos, b: Pos): boolean {
 /**
  * Create a board with no pre-existing matches and at least one valid move.
  */
-export function createBoard(): Board {
+export function createBoard(blockers: ReadonlySet<string> = new Set(), locked: ReadonlySet<string> = blockers): Board {
   let board: Board;
   do {
     board = Array.from({ length: BOARD_SIZE }, () =>
       Array.from({ length: BOARD_SIZE }, () => makeGem(randomType()))
     );
+    for (const key of blockers) {
+      const [row, col] = key.split(',').map(Number);
+      if (inBounds(row, col)) board[row][col] = null;
+    }
     // Remove initial matches by re-rolling matched cells.
     let changed = true;
     while (changed) {
@@ -68,7 +72,7 @@ export function createBoard(): Board {
         changed = true;
       }
     }
-  } while (!hasValidMove(board));
+  } while (!hasValidMove(board, locked));
   return board;
 }
 
@@ -137,6 +141,7 @@ export function pointsForStep(matches: Match[], cascadeLevel: number): number {
 export function swappedBoard(board: Board, a: Pos, b: Pos): Board | null {
   if (!inBounds(a.row, a.col) || !inBounds(b.row, b.col)) return null;
   if (!areAdjacent(a, b)) return null;
+  if (!board[a.row][a.col] || !board[b.row][b.col]) return null;
   const next = cloneBoard(board);
   const tmp = next[a.row][a.col];
   next[a.row][a.col] = next[b.row][b.col];
@@ -148,7 +153,7 @@ export function swappedBoard(board: Board, a: Pos, b: Pos): Board | null {
  * Collapse every column downward and fill empty cells with fresh gems.
  * Pure: returns a new board plus animation data.
  */
-export function applyGravity(board: Board): GravityResult {
+export function applyGravity(board: Board, blockers: ReadonlySet<string> = new Set()): GravityResult {
   const next: Board = Array.from({ length: BOARD_SIZE }, () =>
     Array<Cell | null>(BOARD_SIZE).fill(null)
   );
@@ -156,52 +161,89 @@ export function applyGravity(board: Board): GravityResult {
   const spawned: GravityResult['spawned'] = [];
 
   for (let col = 0; col < BOARD_SIZE; col++) {
-    // Collect surviving gems bottom-up, preserving their relative order.
-    const surviving: Cell[] = [];
-    for (let row = BOARD_SIZE - 1; row >= 0; row--) {
-      const cell = board[row][col];
-      if (cell) surviving.push(cell);
+    let segmentStart = 0;
+    const settleSegment = (start: number, end: number) => {
+      if (start > end) return;
+      const surviving: { cell: Cell; fromRow: number }[] = [];
+      for (let row = end; row >= start; row--) {
+        const cell = board[row][col];
+        if (cell) surviving.push({ cell, fromRow: row });
+      }
+      const spawnCount = end - start + 1 - surviving.length;
+      surviving.forEach(({ cell, fromRow }, index) => {
+        const toRow = end - index;
+        next[toRow][col] = cell;
+        if (fromRow !== toRow) drops.push({ id: cell.id, col, fromRow, toRow });
+      });
+      for (let row = start; row < start + spawnCount; row++) {
+        const gem = makeGem(randomType());
+        next[row][col] = gem;
+        spawned.push({ id: gem.id, col, row });
+      }
+    };
+
+    for (let row = 0; row < BOARD_SIZE; row++) {
+      if (!blockers.has(`${row},${col}`)) continue;
+      settleSegment(segmentStart, row - 1);
+      next[row][col] = board[row][col];
+      segmentStart = row + 1;
     }
+    settleSegment(segmentStart, BOARD_SIZE - 1);
+  }
+  return { board: next, drops, spawned };
+}
 
-    const spawnCount = BOARD_SIZE - surviving.length;
-    // Original row of each surviving gem (they keep order, stacked at bottom).
-    let originalRow = BOARD_SIZE - 1;
-    surviving.forEach((gem, idx) => {
-      const toRow = BOARD_SIZE - 1 - idx;
-      // Find the gem's original row by scanning from bottom for matching id.
-      while (originalRow >= 0 && board[originalRow][col]?.id !== gem.id) originalRow--;
-      drops.push({ id: gem.id, col, fromRow: originalRow, toRow });
-      next[toRow][col] = gem;
-      originalRow--;
-    });
-
-    // Fresh gems fall into the top slots.
-    for (let i = 0; i < spawnCount; i++) {
-      const row = spawnCount - 1 - i;
-      const gem = makeGem(randomType());
-      next[row][col] = gem;
-      spawned.push({ id: gem.id, col, row });
+/** Four-gem lines clear their full row/column; five-gem lines cross-clear both. */
+export function specialClearCells(matches: Match[]): Pos[] {
+  const cells = new Map<string, Pos>();
+  for (const match of matches) {
+    for (const pos of match.cells) cells.set(`${pos.row},${pos.col}`, pos);
+    if (match.length < 4) continue;
+    const horizontal = match.cells.every((pos) => pos.row === match.cells[0].row);
+    const vertical = match.cells.every((pos) => pos.col === match.cells[0].col);
+    if (horizontal) {
+      for (let col = 0; col < BOARD_SIZE; col++) {
+        const pos = { row: match.cells[0].row, col };
+        cells.set(`${pos.row},${pos.col}`, pos);
+      }
+    }
+    if (vertical) {
+      for (let row = 0; row < BOARD_SIZE; row++) {
+        const pos = { row, col: match.cells[0].col };
+        cells.set(`${pos.row},${pos.col}`, pos);
+      }
+    }
+    if (match.length >= 5 && (horizontal || vertical)) {
+      const pivot = match.cells[Math.floor(match.cells.length / 2)];
+      for (let col = 0; col < BOARD_SIZE; col++) {
+        const pos = { row: pivot.row, col };
+        cells.set(`${pos.row},${pos.col}`, pos);
+      }
+      for (let row = 0; row < BOARD_SIZE; row++) {
+        const pos = { row, col: pivot.col };
+        cells.set(`${pos.row},${pos.col}`, pos);
+      }
     }
   }
-
-  return { board: next, drops, spawned };
+  return [...cells.values()];
 }
 
 /**
  * Any adjacent swap that would produce a match.
  */
-export function findAnyMove(board: Board): { a: Pos; b: Pos } | null {
+export function findAnyMove(board: Board, locked: ReadonlySet<string> = new Set()): { a: Pos; b: Pos } | null {
   for (let row = 0; row < BOARD_SIZE; row++) {
     for (let col = 0; col < BOARD_SIZE; col++) {
+      if (locked.has(`${row},${col}`)) continue;
       const right: Pos = { row, col: col + 1 };
-      if (col + 1 < BOARD_SIZE) {
+      if (col + 1 < BOARD_SIZE && !locked.has(`${row},${col + 1}`)) {
         const test = swappedBoard(board, { row, col }, right);
         if (test && findMatches(test).length > 0) {
           return { a: { row, col }, b: right };
         }
       }
       const down: Pos = { row: row + 1, col };
-      if (row + 1 < BOARD_SIZE) {
+      if (row + 1 < BOARD_SIZE && !locked.has(`${row + 1},${col}`)) {
         const test = swappedBoard(board, { row, col }, down);
         if (test && findMatches(test).length > 0) {
           return { a: { row, col }, b: down };
@@ -212,29 +254,27 @@ export function findAnyMove(board: Board): { a: Pos; b: Pos } | null {
   return null;
 }
 
-export function hasValidMove(board: Board): boolean {
-  return findAnyMove(board) !== null;
+export function hasValidMove(board: Board, locked: ReadonlySet<string> = new Set()): boolean {
+  return findAnyMove(board, locked) !== null;
 }
 
 /**
  * Shuffle gem types until the board has no matches and at least one valid move.
  */
-export function shuffleBoard(board: Board): Board {
+export function shuffleBoard(board: Board, blockers: ReadonlySet<string> = new Set(), locked: ReadonlySet<string> = blockers): Board {
   const next = cloneBoard(board);
   for (let attempt = 0; attempt < 200; attempt++) {
-    const types = next.flatMap((row) => row.map((cell) => (cell ? cell.type : 0)));
+    const positions = next.flatMap((row, r) => row.map((cell, col) => cell && !locked.has(`${r},${col}`) ? { row: r, col } : null).filter((pos): pos is Pos => pos !== null));
+    const types = positions.map(({ row, col }) => next[row][col]!.type);
     for (let i = types.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [types[i], types[j]] = [types[j], types[i]];
     }
-    let k = 0;
-    for (let row = 0; row < BOARD_SIZE; row++) {
-      for (let col = 0; col < BOARD_SIZE; col++) {
-        const cell = next[row][col];
-        if (cell) cell.type = types[k++] as GemType;
-      }
-    }
-    if (findMatches(next).length === 0 && hasValidMove(next)) return next;
+    positions.forEach(({ row, col }, index) => {
+      const cell = next[row][col];
+      if (cell) cell.type = types[index] as GemType;
+    });
+    if (findMatches(next).length === 0 && hasValidMove(next, locked)) return next;
   }
-  return createBoard();
+  return next;
 }

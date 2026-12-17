@@ -53,18 +53,23 @@ export default function Gem({ type, selected, hint, popping, landing }: GemProps
 
   return (
     <div
-      className={`h-full w-full rounded-[22%] ${animClass} ${pulseClass}`}
-      style={{
-        background: style.face,
-        boxShadow: selected
-          ? `0 0 0 3px rgba(250,250,250,0.95), 0 0 18px 4px ${style.glow}, inset 0 2px 4px rgba(255,255,255,0.55), inset 0 -4px 8px rgba(0,0,0,0.35)`
-          : `0 2px 6px rgba(0,0,0,0.45), 0 0 ${hint ? 14 : 6}px ${hint ? 3 : 0}px ${style.glow}, inset 0 2px 4px rgba(255,255,255,0.55), inset 0 -4px 8px rgba(0,0,0,0.35)`,
-      }}
+      className={`relative h-full w-full ${animClass} ${pulseClass}`}
+      style={{ filter: `drop-shadow(0 3px 4px rgba(0,0,0,.55)) drop-shadow(0 0 ${hint ? 9 : 4}px ${style.glow})` }}
     >
       <div
-        className="mx-auto mt-[12%] h-[26%] w-[46%] rounded-full opacity-70"
-        style={{ background: 'rgba(255,255,255,0.75)', filter: 'blur(2px)' }}
-      />
+        className="absolute inset-[5%]"
+        style={{
+          clipPath: 'polygon(50% 0%, 88% 17%, 100% 50%, 82% 86%, 50% 100%, 16% 84%, 0% 50%, 14% 16%)',
+          background: style.face,
+          boxShadow: selected
+            ? `0 0 0 3px rgba(255,255,255,.95), 0 0 18px 5px ${style.glow}, inset 0 2px 5px rgba(255,255,255,.7), inset 0 -5px 9px rgba(0,0,0,.4)`
+            : `0 0 12px 1px ${style.glow}, inset 0 2px 5px rgba(255,255,255,.65), inset 0 -5px 9px rgba(0,0,0,.4)`,
+          border: `1px solid ${style.edge}`,
+        }}
+      >
+        <span className="absolute inset-[12%] opacity-35" style={{ clipPath: 'polygon(50% 0, 100% 50%, 50% 100%, 0 50%)', background: 'linear-gradient(135deg, rgba(255,255,255,.9), transparent 60%)' }} />
+        <span className="absolute left-[22%] top-[13%] h-[18%] w-[35%] rounded-full bg-white/80 blur-[2px]" />
+      </div>
     </div>
   );
 }
