@@ -29,7 +29,7 @@ Gem Relay includes a web app manifest, app icon, and service worker. On supporte
 - Responsive mobile-first layout and portrait orientation.
 - Service-worker caching for the application shell and static assets.
 - Campaign progress stored locally in the browser.
-- HTTPS deployment on Cloudflare Workers.
+- Cloudflare Workers deployment configuration is included in the repository.
 
 To install on Android, open the live game in Chrome, then use **Install app** or **Add to Home screen** from the browser menu when offered.
 
@@ -77,21 +77,17 @@ This separation keeps the game logic independently testable and makes UI and cam
    npm run dev
    ```
 
-4. Create a production build:
+4. Run the test suites:
    ```bash
-   npm run build
+   npx --yes tsx src/game/engine.test.ts
+   npx --yes tsx src/game/campaign.test.ts
    ```
 
-5. Run the game-engine tests:
-   ```bash
-   npx tsx src/game/engine.test.ts
-   npx tsx src/game/campaign.test.ts
-   ```
-
-6. Run static checks:
+5. Run static checks and create a production build:
    ```bash
    npm run typecheck
    npm run lint
+   npm run build
    ```
 
 ## Optional Supabase leaderboard
@@ -109,13 +105,16 @@ For local development, place them in a root-level `.env` file. For Cloudflare bu
 
 If these variables are not configured, the game remains playable and the online leaderboard displays an unavailable/configuration message.
 
-## Project status
+## Project status and quality checks
 
-The active development and deployment branch is `feature/10-level-campaign`. The GitHub Actions workflow runs TypeScript checks, linting, and a production build for pushes to feature branches and the main branch.
+- The `main` branch is the canonical, merged project branch.
+- GitHub Actions validates pushes and pull requests with game-engine tests, campaign tests, TypeScript, ESLint, and a production build.
+- The campaign objective evaluator has focused unit coverage, including threshold, special-clear, cascade, and combined-objective cases.
+- The repository includes Cloudflare Workers static-asset configuration. Production gameplay and the public demo URL still require a separate live-browser verification.
 
 ## Portfolio summary
 
-**Gem Relay** is a browser-based Match-3 game developed with React and TypeScript. It features a custom game engine, a 10-stage objective-driven campaign, cascading match mechanics, special clears, obstacle systems, local progression, responsive touch-friendly UI, and PWA installation support. The project demonstrates component-based frontend development, state management, game logic design, testing, and deployment workflows.
+**Gem Relay** is a browser-based Match-3 game developed with React and TypeScript. It features a custom game engine, a 10-stage objective-driven campaign, cascading match mechanics, special clears, obstacle systems, local progression, responsive touch-friendly UI, and PWA installation support. The project demonstrates component-based frontend development, state management, game logic design, unit testing, and CI workflows.
 
 ---
 
