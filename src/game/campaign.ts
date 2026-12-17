@@ -56,3 +56,25 @@ export function goalSummary(level: CampaignLevel): string {
   if (level.goal.special) parts.push(`Trigger ${level.goal.special} crystal bursts`);
   return parts.join(' + ');
 }
+
+
+export interface CampaignGoalProgress {
+  score: number;
+  collected: number;
+  collectedBonus: number;
+  iceCleared: number;
+  bestCascade: number;
+  specialCleared: number;
+}
+
+/** Pure objective evaluator shared by gameplay and automated tests. */
+export function isGoalComplete(goal: CampaignGoal, progress: CampaignGoalProgress): boolean {
+  return (
+    (goal.score === undefined || progress.score >= goal.score) &&
+    (goal.collect === undefined || progress.collected >= goal.collect.count) &&
+    (goal.collectBonus === undefined || progress.collectedBonus >= goal.collectBonus.count) &&
+    (goal.ice === undefined || progress.iceCleared >= goal.ice) &&
+    (goal.cascade === undefined || progress.bestCascade >= goal.cascade) &&
+    (goal.special === undefined || progress.specialCleared >= goal.special)
+  );
+}
