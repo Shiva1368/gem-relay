@@ -11,25 +11,33 @@ export default function Leaderboard({ compact = false }: LeaderboardProps) {
   const [error, setError] = useState(false);
 
   useEffect(() => {
-    if (!supabase) {
+    const client = supabase;
+    if (!client) {
       setRows([]);
       return;
     }
 
     let cancelled = false;
     const load = async () => {
-      const { data, error: err } = await supabase
-        .from('gem_relay_scores')
-        .select('id, player_name, score, moves_left, won, max_cascade, created_at')
-        .order('score', { ascending: false })
-        .limit(compact ? 5 : 10);
-      if (cancelled) return;
-      if (err) {
-        setError(true);
-        setRows([]);
-        return;
+      try {
+        const { data, error: err } = await client
+          .from('gem_relay_scores')
+          .select('id, player_name, score, moves_left, won, max_cascade, created_at')
+          .order('score', { ascending: false })
+          .limit(compact ? 5 : 10);
+        if (cancelled) return;
+        if (err) {
+          setError(true);
+          setRows([]);
+          return;
+        }
+        setRows(data ?? []);
+      } catch {
+        if (!cancelled) {
+          setError(true);
+          setRows([]);
+        }
       }
-      setRows(data ?? []);
     };
     void load();
     return () => {
