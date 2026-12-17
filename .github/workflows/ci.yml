@@ -6,6 +6,9 @@ on:
   push:
     branches: [main, "feature/**"]
 
+permissions:
+  contents: read
+
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -19,6 +22,8 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Game engine tests
+        run: npx --yes tsx src/game/engine.test.ts
       - name: TypeScript check
         run: npm run typecheck
       - name: Lint
