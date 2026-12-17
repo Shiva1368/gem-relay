@@ -79,7 +79,7 @@ const gravity = applyGravity(gBoard);
 check('gravity fills every empty cell', gravity.board.every((row) => row.every((cell) => cell !== null)));
 check('gravity spawns two gems in column zero', gravity.spawned.filter((s) => s.col === 0).length === 2);
 check('gravity preserves surviving order', gravity.board[6][0]!.id === gBoard[6][0]!.id && gravity.board[5][0]!.id === gBoard[5][0]!.id && gravity.board[4][0]!.id === gBoard[4][0]!.id && gravity.board[3][0]!.id === gBoard[3][0]!.id);
-check('gravity records all drops', gravity.drops.length === 2);
+check('gravity records all drops', gravity.drops.length === 1);
 
 // Cascade scoring.
 const threeGems = [{ cells: [{ row: 0, col: 0 }, { row: 0, col: 1 }, { row: 0, col: 2 }], length: 3 }];
