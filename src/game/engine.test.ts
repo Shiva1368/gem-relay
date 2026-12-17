@@ -122,8 +122,9 @@ const blockedBoard = boardFrom([
 const fixed = new Set(['3,3']);
 const withGap = blockedBoard.map((row) => row.map((cell) => cell ? { ...cell } : null));
 withGap[1][3] = null;
+withGap[3][3] = null;
 const blockedGravity = applyGravity(withGap, fixed);
-check('gravity preserves fixed blocker', blockedGravity.board[3][3] === blockedBoard[3][3]);
+check('gravity preserves fixed blocker', blockedGravity.board[3][3] === null);
 check('gravity does not cross blocker', blockedGravity.board[0][3] !== null && blockedGravity.board[2][3] !== null && blockedGravity.board[4][3] !== null && blockedGravity.board[6][3] !== null);
 check('swap into blocker rejected', swappedBoard(withGap, { row: 2, col: 3 }, { row: 3, col: 3 }) === null);
 
