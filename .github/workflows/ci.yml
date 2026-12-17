@@ -24,6 +24,8 @@ jobs:
         run: npm ci
       - name: Game engine tests
         run: npx --yes tsx src/game/engine.test.ts
+      - name: Campaign tests
+        run: npx --yes tsx src/game/campaign.test.ts
       - name: TypeScript check
         run: npm run typecheck
       - name: Lint
