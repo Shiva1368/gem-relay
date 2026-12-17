@@ -18,16 +18,27 @@ export default function GameOver({ phase, score, movesLeft, bestCombo, objective
   const submit = async () => {
     const trimmed = name.trim();
     if (!trimmed) { setError('Enter a name first.'); return; }
-    if (!supabase) {
+    const client = supabase;
+    if (!client) {
       setError('Online leaderboard is not configured for this deployment. Your campaign progress is still saved on this device.');
       return;
     }
-    setSaving(true); setError(null);
-    const { error: err } = await supabase.from('gem_relay_scores').insert({
-      player_name: trimmed.slice(0, 16), score, moves_left: movesLeft, won, max_cascade: bestCombo,
-    });
-    if (err) { setError('Could not save your score. Try again.'); setSaving(false); return; }
-    setSaved(true); setSaving(false);
+    setSaving(true);
+    setError(null);
+    try {
+      const { error: err } = await client.from('gem_relay_scores').insert({
+        player_name: trimmed.slice(0, 16), score, moves_left: movesLeft, won, max_cascade: bestCombo,
+      });
+      if (err) {
+        setError('Could not save your score. Try again.');
+        return;
+      }
+      setSaved(true);
+    } catch {
+      setError('Network error while saving your score. Check your connection and try again.');
+    } finally {
+      setSaving(false);
+    }
   };
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md">
@@ -43,7 +54,7 @@ export default function GameOver({ phase, score, movesLeft, bestCombo, objective
           <div className="rounded-xl bg-zinc-800/70 p-2.5"><dt className="text-[10px] uppercase tracking-wider text-zinc-400">Moves</dt><dd className="text-lg font-bold tabular-nums">{movesLeft}</dd></div>
           <div className="rounded-xl bg-zinc-800/70 p-2.5"><dt className="text-[10px] uppercase tracking-wider text-zinc-400">Cascade</dt><dd className="text-lg font-bold tabular-nums">x{bestCombo || 1}</dd></div>
         </dl>
-        {!saved && supabase ? <div className="mt-5"><div className="flex gap-2"><input value={name} onChange={(e) => setName(e.target.value)} maxLength={16} placeholder="Your name" className="min-w-0 flex-1 rounded-xl border border-zinc-700 bg-zinc-800 px-3 py-2.5 text-sm outline-none placeholder:text-zinc-500 focus:border-amber-400"/><button onClick={submit} disabled={saving} className="rounded-xl bg-amber-400 px-4 py-2.5 text-sm font-bold text-zinc-950 transition hover:bg-amber-300 disabled:opacity-50">{saving ? 'Saving…' : 'Save'}</button></div>{error && <p className="mt-2 text-xs text-red-400">{error}</p>}</div> : null}
+        {!saved && supabase ? <div className="mt-5"><div className="flex gap-2"><input value={name} onChange={(e) => setName(e.target.value)} maxLength={16} placeholder="Your name" className="min-w-0 flex-1 rounded-xl border border-zinc-700 bg-zinc-800 px-3 py-2.5 text-sm outline-none placeholder:text-zinc-500 focus:border-amber-400"/><button onClick={submit} disabled={saving} className="rounded-xl bg-amber-400 px-4 py-2.5 text-sm font-bold text-zinc-950 transition hover:bg-amber-300 disabled:opacity-50">{saving ? 'Saving…' : 'Save'}</button></div></div> : null}
         {!supabase && <p className="mt-5 rounded-xl bg-zinc-800/70 px-3 py-2.5 text-center text-xs text-zinc-400">Online leaderboard is optional and is not configured. Campaign progress remains saved locally.</p>}
         {saved && <p className="mt-5 rounded-xl bg-green-400/10 px-3 py-2.5 text-center text-sm font-semibold text-green-400">Saved to the leaderboard!</p>}
         {error && supabase && <p className="mt-2 text-xs text-red-400">{error}</p>}
