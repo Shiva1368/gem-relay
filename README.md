@@ -85,6 +85,7 @@ This separation keeps the game logic independently testable and makes UI and cam
 5. Run the game-engine tests:
    ```bash
    npx tsx src/game/engine.test.ts
+   npx tsx src/game/campaign.test.ts
    ```
 
 6. Run static checks:
