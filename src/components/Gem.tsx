@@ -64,28 +64,45 @@ export default function Gem({ type, selected, hint, popping, landing }: GemProps
         aria-hidden="true"
         focusable="false"
       >
-        <g
-          stroke={selected ? "#fff8d8" : "rgba(255,255,255,.55)"}
-          strokeWidth={selected ? "2.8" : "1.5"}
-          fill={style.edge}
-        >
+        {/* Soft leaf pair anchors the bloom and gives each piece a garden identity. */}
+        <path d="M47 75 C34 68 20 73 17 88 C31 91 42 85 47 75Z" fill="#477d50" stroke="#b8dca0" strokeWidth="1.8" />
+        <path d="M53 75 C66 68 80 73 83 88 C69 91 58 85 53 75Z" fill="#477d50" stroke="#b8dca0" strokeWidth="1.8" />
+        <path d="M24 85 Q34 78 43 77 M76 85 Q66 78 57 77" fill="none" stroke="#d7efb8" strokeWidth="1.2" opacity=".8" />
+
+        {/* Eight dimensional petals: dark rim, saturated body and a soft specular ridge. */}
+        <g>
           {Array.from({ length: 8 }, (_, index) => (
-            <ellipse
-              key={index}
-              cx="50"
-              cy="27"
-              rx="12.5"
-              ry="21"
-              transform={`rotate(${index * 45} 50 50)`}
-            />
+            <g key={index} transform={`rotate(${index * 45} 50 50)`}>
+              <ellipse cx="50" cy="27" rx="13.8" ry="22.5" fill="#173c2b" opacity=".62" />
+              <ellipse
+                cx="50"
+                cy="26"
+                rx="12.2"
+                ry="20.5"
+                fill={style.edge}
+                stroke={selected ? '#fff8d8' : 'rgba(255,255,255,.62)'}
+                strokeWidth={selected ? '2.8' : '1.5'}
+              />
+              <ellipse cx="47.5" cy="20" rx="4.1" ry="10.5" fill="#ffffff" opacity=".22" />
+              <ellipse cx="53.5" cy="31" rx="5.8" ry="10.2" fill="#552c38" opacity=".12" />
+            </g>
           ))}
         </g>
-        <circle cx="50" cy="50" r="15.5" fill="#f6df91" stroke="#fff4c4" strokeWidth="2" />
-        <circle cx="50" cy="50" r="8" fill="#fff8d9" opacity=".92" />
-        <circle cx="45" cy="44" r="3" fill="#ffffff" opacity=".72" />
-        <path d="M22 76 Q12 91 4 83 Q11 73 22 76Z" fill="#8bc58b" stroke="#d6edbb" strokeWidth="1.5" />
-        <path d="M78 76 Q88 91 96 83 Q89 73 78 76Z" fill="#8bc58b" stroke="#d6edbb" strokeWidth="1.5" />
-        {selected && <circle cx="50" cy="50" r="46" fill="none" stroke="#fff8d8" strokeWidth="3" opacity=".9" />}
+
+        {/* Raised golden nectar centre with concentric bevels and a bright catchlight. */}
+        <circle cx="50" cy="50" r="17.5" fill="#9b6424" opacity=".55" />
+        <circle cx="50" cy="48.5" r="15.8" fill="#e7b94f" stroke="#fff0b0" strokeWidth="2" />
+        <circle cx="50" cy="48" r="11.5" fill="#fff0b5" opacity=".52" />
+        <circle cx="50" cy="48" r="7.5" fill="#fff9df" opacity=".92" />
+        <ellipse cx="44.5" cy="42.5" rx="4.2" ry="2.6" fill="#ffffff" opacity=".8" />
+        <circle cx="56" cy="54" r="2" fill="#d89a35" opacity=".8" />
+
+        {selected && (
+          <>
+            <circle cx="50" cy="50" r="46" fill="none" stroke="#fff8d8" strokeWidth="3" opacity=".95" />
+            <circle cx="50" cy="50" r="42" fill="none" stroke="#fff8d8" strokeWidth="1" opacity=".55" />
+          </>
+        )}
       </svg>
     </div>
   );
