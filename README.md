@@ -88,6 +88,14 @@ To preview a production build locally:
 npm run preview
 ```
 
+## Privacy and online leaderboard
+
+The core game and campaign do **not** require a backend. Campaign progress is stored in the browser's local storage. The game does not need a player account.
+
+The optional Supabase leaderboard is public by design: if enabled, a nickname (up to 16 characters) and the submitted run statistics are visible to other players. Do not enter your real name, email address, or other personal information as a nickname. The current anonymous leaderboard accepts client-submitted scores with basic value validation; it is **not an anti-cheat system**, and scores should not be treated as verified competition results. The migration enables Row Level Security and permits public reads/inserts only; it does not permit public updates or deletes.
+
+No Supabase service-role key or private server credential belongs in the browser or repository. The public anon key is intended for client use only when database Row Level Security is correctly configured.
+
 ## Optional Supabase leaderboard
 
 The core game and campaign do **not** require a backend. The online leaderboard is an optional integration.
@@ -120,3 +128,5 @@ Gem Relay is a browser-based Match-3 game with a custom TypeScript engine, a ten
 ---
 
 Created by [Shiva Hosseini](https://github.com/Shiva1368).
+
+**License:** No open-source license is currently included. Public visibility allows people to inspect the source, but does not grant permission to reuse, redistribute, or publish modified copies. A license can be added once the owner chooses one.
