@@ -64,17 +64,10 @@ export default function Gem({ type, selected, hint, popping, landing }: GemProps
         aria-hidden="true"
         focusable="false"
       >
-        <defs>
-          <radialGradient id={`petal-shine-${type}`} cx="32%" cy="24%" r="80%">
-            <stop offset="0%" stopColor="#ffffff" stopOpacity=".96" />
-            <stop offset="48%" stopColor={style.edge} />
-            <stop offset="100%" stopColor="#173d2b" stopOpacity=".72" />
-          </radialGradient>
-        </defs>
         <g
           stroke={selected ? "#fff8d8" : "rgba(255,255,255,.55)"}
           strokeWidth={selected ? "2.8" : "1.5"}
-          fill={`url(#petal-shine-${type})`}
+          fill={style.edge}
         >
           {Array.from({ length: 8 }, (_, index) => (
             <ellipse
