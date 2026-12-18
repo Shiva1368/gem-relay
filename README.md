@@ -127,6 +127,6 @@ Gem Relay is a browser-based Match-3 game with a custom TypeScript engine, a ten
 
 ---
 
-Created by [Shiva Hosseini](https://github.com/Shiva1368).
+Created by [Shiva Hoseini](https://github.com/Shiva1368).
 
-**License:** No open-source license is currently included. Public visibility allows people to inspect the source, but does not grant permission to reuse, redistribute, or publish modified copies. A license can be added once the owner chooses one.
+**License:** [MIT](LICENSE). Copyright (c) 2026 Shiva Hoseini.
