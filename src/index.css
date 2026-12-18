@@ -251,3 +251,16 @@ button { touch-action: manipulation; }
     background-attachment: scroll;
   }
 }
+
+body { font-family: 'Nunito', ui-sans-serif, system-ui, sans-serif; }
+.game-backdrop h1,
+.game-backdrop h2,
+.game-backdrop .font-display {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  letter-spacing: .015em;
+}
+.start-card h1 { font-weight: 600; letter-spacing: .035em; }
+.start-card button {
+  background: linear-gradient(110deg, #f3e2a5, #d6b66d 55%, #a67d3e);
+  box-shadow: 0 12px 36px rgba(191, 157, 83, .28);
+}
