@@ -118,4 +118,4 @@ If these variables are not configured, the game remains playable and the online 
 
 ---
 
-Created by [Shiva Hosseini](https://github.com/Shiva1368).
+Created by [Shiva Hoseini](https://github.com/Shiva1368).
