@@ -22,10 +22,8 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
-      - name: Game engine tests
-        run: npx --yes tsx src/game/engine.test.ts
-      - name: Campaign tests
-        run: npx --yes tsx src/game/campaign.test.ts
+      - name: Tests
+        run: npm test
       - name: TypeScript check
         run: npm run typecheck
       - name: Lint
