@@ -5,7 +5,7 @@ A mobile-friendly Match-3 puzzle game built with **React, TypeScript, and Vite**
 **Play:** https://gem-relay.shivastudio.workers.dev/  
 **Repository:** https://github.com/Shiva1368/gem-relay
 
-> Portfolio project demonstrating frontend engineering, interactive game systems, TypeScript architecture, responsive UI, and PWA delivery.
+> Portfolio project demonstrating frontend engineering, interactive game systems, TypeScript architecture, responsive UI, automated tests, and PWA delivery.
 
 ## Overview
 
@@ -77,10 +77,15 @@ This separation keeps the game logic independently testable and makes UI and cam
    npm run dev
    ```
 
-4. Run the test suites:
+4. Run both test suites:
    ```bash
-   npx --yes tsx src/game/engine.test.ts
-   npx --yes tsx src/game/campaign.test.ts
+   npm test
+   ```
+
+   Or run them individually:
+   ```bash
+   npm run test:engine
+   npm run test:campaign
    ```
 
 5. Run static checks and create a production build:
@@ -108,13 +113,14 @@ If these variables are not configured, the game remains playable and the online 
 ## Project status and quality checks
 
 - The `main` branch is the canonical, merged project branch.
-- GitHub Actions validates pushes and pull requests with game-engine tests, campaign tests, TypeScript, ESLint, and a production build.
-- The campaign objective evaluator has focused unit coverage, including threshold, special-clear, cascade, and combined-objective cases.
+- GitHub Actions runs `npm test`, TypeScript checks, ESLint, and a production build on pushes and pull requests.
+- The game-engine suite covers matching, swaps, gravity, scoring, board generation, frozen cells, blockers, and special clears.
+- The campaign suite covers level definitions, scoring thresholds, and single/combined objective evaluation.
 - The repository includes Cloudflare Workers static-asset configuration. Production gameplay and the public demo URL still require a separate live-browser verification.
 
 ## Portfolio summary
 
-**Gem Relay** is a browser-based Match-3 game developed with React and TypeScript. It features a custom game engine, a 10-stage objective-driven campaign, cascading match mechanics, special clears, obstacle systems, local progression, responsive touch-friendly UI, and PWA installation support. The project demonstrates component-based frontend development, state management, game logic design, unit testing, and CI workflows.
+**Gem Relay** is a browser-based Match-3 game developed with React and TypeScript. It features a custom game engine, a 10-stage objective-driven campaign, cascading match mechanics, special clears, obstacle systems, local progression, responsive touch-friendly UI, PWA installation support, and automated test suites. The project demonstrates component-based frontend development, state management, game logic design, unit testing, and CI workflows.
 
 ---
 
