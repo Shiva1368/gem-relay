@@ -1,127 +1,94 @@
-# Gem Relay — Magical Match-3 Adventure
+# Gem Relay — Match-3 Puzzle Adventure
 
-A mobile-friendly Match-3 puzzle game built with **React, TypeScript, and Vite**. Gem Relay combines a 10-level campaign, handcrafted mission objectives, special gem clears, cascading matches, and locally saved progression in an installable Progressive Web App (PWA).
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Shiva1368/gem-relay/main/public/icon.svg" alt="Gem Relay app icon" width="112" />
+</p>
 
-**Play:** https://gem-relay.shivastudio.workers.dev/  
-**Repository:** https://github.com/Shiva1368/gem-relay
+<p align="center">
+  <a href="https://gem-relay.shivastudio.workers.dev/">Play the live game</a> ·
+  <a href="https://github.com/Shiva1368/gem-relay">Source code</a>
+</p>
 
-> Portfolio project demonstrating frontend engineering, interactive game systems, TypeScript architecture, responsive UI, automated tests, and PWA delivery.
+![CI](https://github.com/Shiva1368/gem-relay/actions/workflows/ci.yml/badge.svg)
 
-## Overview
+A mobile-friendly Match-3 game built with **React, TypeScript, and Vite**. The project explores how to design a reusable puzzle-game engine and connect it to a campaign-based player experience.
 
-Gem Relay is structured around a reusable game engine and a campaign-driven interface. Players swap adjacent gems on a 7×7 board, create matches, trigger cascades, and complete missions across ten themed realms. Each level introduces a different combination of objectives, move limits, and board obstacles.
+## The problem
 
-## Gameplay features
+A match-3 game needs more than a grid that detects matching tiles. It needs predictable board rules, responsive feedback, progression, balanced objectives, and controls that work equally well with touch and mouse input. Gem Relay brings those systems together in a small, playable browser game.
 
-- **10-level campaign** with a world map, level unlocks, and replayable stages.
-- **Mission-based objectives**, including score targets, gem collection, ice clearing, cascade goals, special crystal bursts, and combined objectives.
-- **Match-3 engine** supporting horizontal and vertical matches, gravity, refill, and chain reactions.
-- **Special clears:** four-gem matches create row/column crystal bursts; five-gem matches create a cross-shaped clear.
-- **Board mechanics:** frozen gems, fixed stone obstacles, and separate gravity lanes.
-- **Progression and scoring:** move budgets, score targets, 1–3 star ratings, and locally persisted campaign progress.
-- **Player feedback:** invalid-swap feedback, idle hints, automatic reshuffling when no valid moves remain, and level result summaries.
-- **Responsive controls and layout** designed for desktop and touch devices.
+## My work
 
-## Installable PWA
+I designed and implemented the game interface and core gameplay systems, including:
 
-Gem Relay includes a web app manifest, app icon, and service worker. On supported browsers, players can add it to their home screen and launch it in a standalone app window.
+- A reusable **7×7 match-3 engine** with swap validation, match detection, gravity, refill, cascades, and scoring.
+- A **10-level campaign** with unlockable stages, mission goals, move limits, and 1–3 star results.
+- Special clears, frozen gems, stone blockers, and separate gravity lanes.
+- Responsive controls and a mobile-first interface.
+- Local campaign progress and optional Supabase-powered online leaderboard support.
+- Installable PWA support with a web manifest and service worker.
 
-- Responsive mobile-first layout and portrait orientation.
-- Service-worker caching for the application shell and static assets.
-- Campaign progress stored locally in the browser.
-- Cloudflare Workers deployment configuration is included in the repository.
+## Preview
 
-To install on Android, open the live game in Chrome, then use **Install app** or **Add to Home screen** from the browser menu when offered.
+<p align="center">
+  <a href="https://gem-relay.shivastudio.workers.dev/">
+    <img src="https://raw.githubusercontent.com/Shiva1368/gem-relay/main/public/icon.svg" alt="Gem Relay visual identity" width="160" />
+  </a>
+</p>
+
+Open the live game to see the interactive board, campaign map, and level flow.
 
 ## Technology
 
-| Area | Technologies |
+| Area | Tools |
 | --- | --- |
-| UI | React 18, TypeScript |
-| Build tooling | Vite |
+| Front end | React 18, TypeScript |
+| Build | Vite |
 | Styling | Tailwind CSS, custom CSS animations |
 | Icons | lucide-react |
 | PWA | Web App Manifest, Service Worker |
-| Optional online leaderboard | Supabase (PostgreSQL) |
-| Hosting / CI | Cloudflare Workers, GitHub Actions |
-
-## Architecture
-
-The core match-3 rules are kept separate from the React presentation layer:
-
-- `src/game/engine.ts` — board operations, swaps, match detection, gravity, refills, cascades, scoring, and move validation.
-- `src/game/campaign.ts` — level definitions, mission goals, star calculation, and local campaign progression.
-- `src/hooks/useGemGame.ts` — React state and game-flow orchestration.
-- `src/components/` — board rendering, gem visuals, campaign map, HUD, and result screens.
-- `src/lib/supabase.ts` — optional online leaderboard client.
-
-This separation keeps the game logic independently testable and makes UI and campaign features easier to extend.
+| Optional backend | Supabase |
+| Hosting / automation | Cloudflare Workers, GitHub Actions |
 
 ## Run locally
 
 **Requirements:** Node.js 20+ and npm.
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/Shiva1368/gem-relay.git
-   cd gem-relay
-   ```
-
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-
-3. Start the development server:
-   ```bash
-   npm run dev
-   ```
-
-4. Run both test suites:
-   ```bash
-   npm test
-   ```
-
-   Or run them individually:
-   ```bash
-   npm run test:engine
-   npm run test:campaign
-   ```
-
-5. Run static checks and create a production build:
-   ```bash
-   npm run typecheck
-   npm run lint
-   npm run build
-   ```
-
-## Optional Supabase leaderboard
-
-The campaign and core gameplay do **not** require a backend. Campaign progress is saved locally in the browser. The shared online leaderboard is an optional integration.
-
-To enable it, create a Supabase project, apply the SQL migration in `supabase/migrations/`, and add these build-time environment variables:
-
-```env
-VITE_SUPABASE_URL=https://your-project.supabase.co
-VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
+```bash
+git clone https://github.com/Shiva1368/gem-relay.git
+cd gem-relay
+npm install
+npm run dev
 ```
 
-For local development, place them in a root-level `.env` file. For Cloudflare builds, configure them in the Worker build environment. Never commit real credentials; use the public anon key with appropriate Row Level Security policies and keep service-role keys private.
+Run the automated test suites:
 
-If these variables are not configured, the game remains playable and the online leaderboard displays an unavailable/configuration message.
+```bash
+npm test
+```
 
-## Project status and quality checks
+Run quality checks and create a production build:
 
-- The `main` branch is the canonical, merged project branch.
-- GitHub Actions runs `npm test`, TypeScript checks, ESLint, and a production build on pushes and pull requests.
-- The game-engine suite covers matching, swaps, gravity, scoring, board generation, frozen cells, blockers, and special clears.
-- The campaign suite covers level definitions, scoring thresholds, and single/combined objective evaluation.
-- The repository includes Cloudflare Workers static-asset configuration. Production gameplay and the public demo URL still require a separate live-browser verification.
+```bash
+npm run typecheck
+npm run lint
+npm run build
+```
 
-## Portfolio summary
+## Project structure
 
-**Gem Relay** is a browser-based Match-3 game developed with React and TypeScript. It features a custom game engine, a 10-stage objective-driven campaign, cascading match mechanics, special clears, obstacle systems, local progression, responsive touch-friendly UI, PWA installation support, and automated test suites. The project demonstrates component-based frontend development, state management, game logic design, unit testing, and CI workflows.
+- `src/game/engine.ts` — board operations, matching, gravity, cascades, scoring, and move validation.
+- `src/game/campaign.ts` — level definitions, mission goals, star calculation, and local progression.
+- `src/hooks/useGemGame.ts` — React state and game-flow orchestration.
+- `src/components/` — board, gems, campaign map, HUD, and result screens.
+- `src/lib/supabase.ts` — optional online leaderboard client.
 
----
+## Quality checks
 
-Created by [Shiva Hoseini](https://github.com/Shiva1368).
+The repository includes separate engine and campaign test suites, TypeScript checking, ESLint, and a GitHub Actions workflow. The latest recorded CI run on 27 December 2026 completed successfully.
+
+## Links
+
+- **Live game:** https://gem-relay.shivastudio.workers.dev/
+- **Repository:** https://github.com/Shiva1368/gem-relay
+- **Developer:** [Shiva Hoseini](https://github.com/Shiva1368)
